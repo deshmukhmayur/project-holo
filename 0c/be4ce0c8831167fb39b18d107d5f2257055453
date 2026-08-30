@@ -1,0 +1,198 @@
+.scratch/holo-v1/issues/06-write-tech-stack-adrs.md
+  s_c1a54931e8e682::t_b6c9cd950031a2 1-3,5-28
+  s_e40a36e2ed76f5::t_29d062e261c56f 4,29-42
+Containerfile
+  s_92bf53fdab9d51::t_f3094278b39c93 1-33
+CONTEXT.md
+  s_ae13c654c4adf2::t_59d7c05f6c9fc9 1-71
+.scratch/holo-v1/issues/08-spec-deployment.md
+  s_92bf53fdab9d51::t_e9920911b48585 4,31-45
+  s_c1a54931e8e682::t_8070e35f15f12a 12
+  s_c1a54931e8e682::t_6c1c041fba94df 1-3,5-11,13-30
+docs/adr/0004-integer-money.md
+  s_e40a36e2ed76f5::t_c621a25c60f568 1-15
+.scratch/holo-v1/issues/10-expenses-contributors-exchange-rates.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-15
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+.scratch/holo-v1/map.md
+  s_2e8d7f88f95d7f::t_66c95d45432d6b 18
+  s_4f1096ef9d7faf::t_94110ee5d989c6 22,24
+  s_92bf53fdab9d51::t_0d6608ecee49fb 23
+  s_ae13c654c4adf2::t_9ea3a8ab2a0d18 16
+  s_41a3d33de03ff9::t_3defb64d61b4fa 27
+  s_ae13c654c4adf2::t_943cb6bc34a6a0 58-60
+  s_10dcc7eaa6e051::t_2d8a516eeb54cd 17
+  s_e40a36e2ed76f5::t_6773d148517ee6 21
+  s_41a3d33de03ff9::t_67472fab8808b1 29-43
+  s_c1a54931e8e682::t_3953aeed4fdd72 1-14,20,44-57
+  s_087f6cc5be3dac::t_26e4f1d363a2a9 19
+  s_c1a54931e8e682::t_3f5938eec24ed2 15
+  s_41a3d33de03ff9::t_7d02c0382e9182 25-26,28
+docs/adr/0001-astro-preact-islands.md
+  s_e40a36e2ed76f5::t_5f4df62e3fbcd2 1-15
+compose.yaml
+  s_92bf53fdab9d51::t_fb8edacd878501 1-30
+docs/adr/0003-sqlite-over-postgres.md
+  s_e40a36e2ed76f5::t_0596e6143ecda7 1-15
+.scratch/holo-v1/issues/07-research-exchange-rate-apis.md
+  s_087f6cc5be3dac::t_8fc70d407a2601 42
+  s_c1a54931e8e682::t_6f06ee5a724d01 4,25-41,43-44
+  s_c1a54931e8e682::t_f032de58f3d640 1-3,5-24
+.scratch/holo-v1/issues/14-net-worth-home-page.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-13
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+README.md
+  s_92bf53fdab9d51::t_bfae8ff41d6366 1-65
+.scratch/holo-v1/issues/09-scaffold-deployable-skeleton.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-13
+src/db/schema.prototype.ts
+  s_10dcc7eaa6e051::t_00a65e2bae1880 119
+  s_10dcc7eaa6e051::t_74e6615791de3a 16
+  s_10dcc7eaa6e051::t_7d8f75fefda566 1-15,17-118,120-147
+.scratch/holo-v1/issues/02-design-drizzle-schema.md
+  s_c1a54931e8e682::t_9659949ee1b24f 1-3,5-12,14-16,18-28
+  s_ae13c654c4adf2::t_4f5d6ef81da5ab 17
+  s_10dcc7eaa6e051::t_686bf4355d828e 29-46
+  s_10dcc7eaa6e051::t_072f04ad1086c9 4
+  s_ae13c654c4adf2::t_6f501634c53581 13
+.scratch/holo-v1/issues/11-loans-amortization.md
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-14
+docs/adr/0006-no-auth-tailscale.md
+  s_e40a36e2ed76f5::t_3ff56907646f15 1-15
+.scratch/holo-v1/issues/16-csv-pwa-deployment-docs.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-11
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+.scratch/holo-v1/issues/15-net-worth-projection.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-14
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+.scratch/holo-v1/issues/03-design-simulation-engine.md
+  s_c1a54931e8e682::t_c1a4243253ad5c 1-3,5-18,20,24-31,34-35
+  s_c1a54931e8e682::t_268b9ae4c343e4 19,21-23
+  s_2e8d7f88f95d7f::t_9e8bb033b30154 4
+  s_2e8d7f88f95d7f::t_afc167e9980e4e 36-155
+  s_ae13c654c4adf2::t_fcbbf8b7ea7056 32
+  s_c1a54931e8e682::t_227a7515781042 33
+.scratch/holo-v1/issues/04-design-api-routes.md
+  s_c1a54931e8e682::t_74db8d553f5031 1-3,5-58
+  s_087f6cc5be3dac::t_77fe030deb7823 4
+  s_087f6cc5be3dac::t_174d3eddbc0a1f 59-84
+docs/adr/0005-multicurrency-manual-rates.md
+  s_e40a36e2ed76f5::t_cc5967e31df29d 1-16
+.scratch/holo-v1/issues/13-investments-sips.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-12
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+AGENTS.md
+  s_673e16e3450f38::t_afe1aad2159e4d 22-23
+  s_673e16e3450f38::t_f456ba944a6d99 5
+  s_673e16e3450f38::t_f4b2ba9c52991c 3-4,6,8-9,11-12,21
+  s_673e16e3450f38::t_243542a0914048 7,10,13-20
+  s_673e16e3450f38::t_d3daef11945ac9 1-2
+  s_673e16e3450f38::t_08e444923250fd 24-26
+docs/adr/0002-bun-runtime.md
+  s_e40a36e2ed76f5::t_cbd6fb7bb7bc0d 1-15
+.scratch/holo-v1/issues/01-define-domain-glossary.md
+  s_ae13c654c4adf2::t_f2539f57839c7c 28-42
+  s_c1a54931e8e682::t_dfe3cacc7e8e9b 23-24
+  s_ae13c654c4adf2::t_f34f5c4971a122 4
+  s_c1a54931e8e682::t_9d1626a22a93c7 1-3,5-22,25-27
+.scratch/holo-v1/issues/12-prepayments.md
+  s_41a3d33de03ff9::t_c84b2557da114f 1-4,6-13
+  s_41a3d33de03ff9::t_76b11c6568766a 5
+.scratch/holo-v1/issues/05-sketch-page-mockups.md
+  s_c1a54931e8e682::t_a641ed391af2c8 23
+  s_4f1096ef9d7faf::t_94110ee5d989c6 4
+  s_c1a54931e8e682::t_f7a1629f352f84 1-3,5-20,22,24-32
+  s_ae13c654c4adf2::t_fcbbf8b7ea7056 21
+  s_4f1096ef9d7faf::t_ff20d17a5919b6 33-45
+.scratch/holo-v1/spec.md
+  s_41a3d33de03ff9::t_6ebc2fd97cee5b 1-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "0cbe4ce0c8831167fb39b18d107d5f2257055453",
+  "prompts": {},
+  "sessions": {
+    "s_087f6cc5be3dac": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabe534ffffe6TqwBcNxo49ReF",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_10dcc7eaa6e051": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fac0cc13affea3ciEuIOaTuucc",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_2e8d7f88f95d7f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabfd5fbbffefwXJA4L7FPjzB2",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_41a3d33de03ff9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabb46996ffeI9Lpl2Ql9hDq0h",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_4f1096ef9d7faf": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabce5942ffeKocDV2xlItc2Cw",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_673e16e3450f38": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fab97cb4cffe45MhzzPntWWAT4",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_92bf53fdab9d51": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabbbb19bffeCz8HAMX1PyS0DO",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_ae13c654c4adf2": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fac54fa02ffelUGviNTVD5Wj91",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_c1a54931e8e682": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fad87ea3bffeqQOhXYicL6y2vc",
+        "model": "deepseek/deepseek-v4-pro"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    },
+    "s_e40a36e2ed76f5": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_fabc70f56ffeZ855ODzWfEs9nA",
+        "model": "z-ai/glm-5.3-flash"
+      },
+      "human_author": "Mayur Deshmukh <deshmukhmayur@outlook.com>"
+    }
+  }
+}
