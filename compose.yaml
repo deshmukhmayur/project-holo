@@ -1,0 +1,30 @@
+services:
+  app:
+    build:
+      context: .
+      platform: linux/arm64
+    image: holo:latest
+    container_name: holo
+    ports:
+      - "4321:4321"
+    environment:
+      PORT: 4321
+      DATABASE_PATH: /data/holo.db
+      # Optional: only if a rate provider needs a key (Frankfurter does not).
+      EXCHANGE_RATE_API_KEY: ${EXCHANGE_RATE_API_KEY:-}
+    volumes:
+      - holo-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "await fetch('http://127.0.0.1:4321/api/health').then(r => { if (!r.ok) throw 0 })"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  holo-data:
