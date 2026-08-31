@@ -1,0 +1,290 @@
+import { useEffect, useState } from "preact/hooks";
+import { formatBps, formatMinor, formatRateBps } from "../lib/money";
+
+const TYPES = [
+  "stock", "mutual_fund", "etf", "fixed_deposit", "ppf", "epf", "cash", "rsu", "espp", "other",
+] as const;
+
+type Investment = {
+  id: number;
+  name: string | null;
+  currentValueMinor: number;
+  currency: "INR" | "USD";
+  type: (typeof TYPES)[number];
+  sipAmountMinor: number | null;
+  sipDayOfMonth: number | null;
+  expectedReturnBps: number | null;
+  shares: number | null;
+  startDate: string;
+  paidBy: string;
+};
+
+export default function InvestmentsApp() {
+  const [investments, setInvestments] = useState<Investment[]>([]);
+  const [editing, setEditing] = useState<Investment | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    name: "",
+    currentValue: "",
+    currency: "INR",
+    type: "mutual_fund",
+    sipAmount: "",
+    sipDay: "5",
+    expectedReturn: "",
+    startDate: new Date().toISOString().slice(0, 10),
+    paidBy: "",
+  });
+
+  const load = async () => {
+    setInvestments(await fetch("/api/investments").then((r) => r.json()));
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  const openCreate = () => {
+    setEditing(null);
+    setForm({
+      name: "", currentValue: "", currency: "INR", type: "mutual_fund",
+      sipAmount: "", sipDay: "5", expectedReturn: "",
+      startDate: new Date().toISOString().slice(0, 10), paidBy: "",
+    });
+    setError(null);
+    setShowForm(true);
+  };
+
+  const openEdit = (inv: Investment) => {
+    setEditing(inv);
+    setForm({
+      name: inv.name ?? "",
+      currentValue: (inv.currentValueMinor / 100).toString(),
+      currency: inv.currency,
+      type: inv.type,
+      sipAmount: inv.sipAmountMinor != null ? (inv.sipAmountMinor / 100).toString() : "",
+      sipDay: inv.sipDayOfMonth?.toString() ?? "5",
+      expectedReturn: inv.expectedReturnBps != null ? (inv.expectedReturnBps / 100).toString() : "",
+      startDate: inv.startDate,
+      paidBy: inv.paidBy,
+    });
+    setError(null);
+    setShowForm(true);
+  };
+
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    setError(null);
+    const body: Record<string, unknown> = {
+      name: form.name || null,
+      currentValueMinor: Math.round(parseFloat(form.currentValue) * 100),
+      currency: form.currency,
+      type: form.type,
+      expectedReturnBps: form.expectedReturn ? Math.round(parseFloat(form.expectedReturn) * 100) : null,
+      startDate: form.startDate,
+      paidBy: form.paidBy,
+      sipAmountMinor: form.sipAmount ? Math.round(parseFloat(form.sipAmount) * 100) : null,
+      sipDayOfMonth: form.sipAmount ? parseInt(form.sipDay, 10) : null,
+    };
+    const res = await fetch(
+      editing ? `/api/investments/${editing.id}` : "/api/investments",
+      {
+        method: editing ? "PUT" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json();
+      setError(err.details?.[0]?.message ?? err.error);
+      return;
+    }
+    setShowForm(false);
+    await load();
+  };
+
+  const remove = async (id: number) => {
+    await fetch(`/api/investments/${id}`, { method: "DELETE" });
+    await load();
+  };
+
+  const totalInr = investments.reduce(
+    (sum, i) => sum + (i.currency === "INR" ? i.currentValueMinor : Math.round(i.currentValueMinor * 83)),
+    0,
+  );
+
+  return (
+    <div class="space-y-4">
+      <div class="flex items-center justify-between gap-4 flex-wrap">
+        <h1 class="text-2xl font-semibold">Investments</h1>
+        <button
+          class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700"
+          onClick={openCreate}
+        >
+          + Add Investment
+        </button>
+      </div>
+
+      {investments.length === 0 ? (
+        <div class="rounded border border-dashed border-stone-300 p-10 text-center text-stone-500">
+          No investments yet. Add everything value-holding: stocks, mutual funds, FDs, PPF, EPF, cash…
+        </div>
+      ) : (
+        <div class="space-y-2">
+          {investments.map((inv) => (
+            <div class="rounded border border-stone-200 bg-white p-4 flex items-center justify-between gap-4">
+              <button class="text-left" onClick={() => openEdit(inv)}>
+                <div class="font-medium">{inv.name ?? inv.type}</div>
+                <div class="text-sm text-stone-500">
+                  {inv.type} · {inv.paidBy}
+                  {inv.expectedReturnBps != null && <> · {formatBps(inv.expectedReturnBps)} expected</>}
+                  {inv.sipAmountMinor != null && (
+                    <>
+                      {" "}· SIP {formatMinor(inv.sipAmountMinor, inv.currency)} on day{" "}
+                      {inv.sipDayOfMonth}
+                    </>
+                  )}
+                </div>
+              </button>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div class="font-semibold">{formatMinor(inv.currentValueMinor, inv.currency)}</div>
+                  <div class="text-xs text-stone-400">updated {inv.startDate}</div>
+                </div>
+                <button
+                  class="text-stone-400 hover:text-red-600"
+                  onClick={() => remove(inv.id)}
+                  aria-label="Delete"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))}
+          <div class="text-right text-sm text-stone-600">
+            Approx. total (INR):{" "}
+            <span class="font-medium">{formatMinor(totalInr, "INR")}</span>
+          </div>
+        </div>
+      )}
+
+      {showForm && (
+        <div
+          class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
+          onClick={(e) => e.target === e.currentTarget && setShowForm(false)}
+        >
+          <form
+            class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto"
+            onSubmit={submit}
+          >
+            <h2 class="text-lg font-semibold">
+              {editing ? "Update Investment" : "Add Investment"}
+            </h2>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm block col-span-2">
+                <span class="text-stone-600">Name (optional)</span>
+                <input
+                  value={form.name}
+                  onInput={(e) => setForm({ ...form, name: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Current value</span>
+                <input
+                  type="number" step="0.01" min="0" required
+                  value={form.currentValue}
+                  onInput={(e) => setForm({ ...form, currentValue: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Currency</span>
+                <select
+                  value={form.currency}
+                  onInput={(e) => setForm({ ...form, currency: (e.target as HTMLSelectElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                >
+                  <option value="INR">INR ₹</option>
+                  <option value="USD">USD $</option>
+                </select>
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Type</span>
+                <select
+                  value={form.type}
+                  onInput={(e) => setForm({ ...form, type: (e.target as HTMLSelectElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                >
+                  {TYPES.map((t) => (
+                    <option value={t}>{t.replace("_", " ")}</option>
+                  ))}
+                </select>
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Expected return %/yr</span>
+                <input
+                  type="number" step="0.01" min="0"
+                  value={form.expectedReturn}
+                  onInput={(e) => setForm({ ...form, expectedReturn: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  placeholder="e.g. 8.5"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">SIP amount (optional)</span>
+                <input
+                  type="number" step="0.01" min="0"
+                  value={form.sipAmount}
+                  onInput={(e) => setForm({ ...form, sipAmount: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">SIP day (1–28)</span>
+                <input
+                  type="number" min="1" max="28"
+                  value={form.sipDay}
+                  onInput={(e) => setForm({ ...form, sipDay: (e.target as HTMLInputElement).value })}
+                  disabled={!form.sipAmount}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5 disabled:bg-stone-100"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Start date</span>
+                <input
+                  type="date" required
+                  value={form.startDate}
+                  onInput={(e) => setForm({ ...form, startDate: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                />
+              </label>
+              <label class="text-sm block">
+                <span class="text-stone-600">Contributor</span>
+                <input
+                  required
+                  value={form.paidBy}
+                  onInput={(e) => setForm({ ...form, paidBy: (e.target as HTMLInputElement).value })}
+                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                />
+              </label>
+            </div>
+            {error && <p class="text-sm text-red-600">{error}</p>}
+            <div class="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                class="rounded border border-stone-300 px-4 py-2 text-sm hover:bg-stone-50"
+                onClick={() => setShowForm(false)}
+              >
+                Cancel
+              </button>
+              <button class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700">
+                Save
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

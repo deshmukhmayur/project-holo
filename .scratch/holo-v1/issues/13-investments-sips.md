@@ -4,9 +4,9 @@
 
 **Blocked by:** 09.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Investment CRUD over the API with fractional REAL shares and basis-point returns
-- [ ] SIP attachable to an Investment (amount + day of month); CHECK constraint caps SIP day at 1–28
-- [ ] Investment value editable
-- [ ] API tests cover CRUD round-trips and SIP constraint violations
+- [x] Investment CRUD over the API with fractional REAL shares and basis-point returns
+- [x] SIP attachable to an Investment (amount + day of month); CHECK constraint caps SIP day at 1–28
+- [x] Investment value editable
+- [x] API tests cover CRUD round-trips and SIP constraint violations
