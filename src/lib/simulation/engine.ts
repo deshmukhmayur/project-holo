@@ -1,3 +1,4 @@
+import { convertMinor } from "../money";
 // Pure simulation engine. Money in integer minor units, rates in basis points,
 // time in whole months. Month 0 = today. No DB, no clock, no side effects.
 
@@ -94,4 +95,122 @@ export function amortize(
 export function deflate(nominal: number[], annualInflationBps: number): number[] {
   const r = monthlyRate(annualInflationBps);
   return nominal.map((v, m) => (m === 0 ? v : v / Math.pow(1 + r, m)));
+}
+
+export type InvestmentInput = {
+  currentValueMinor: number;
+  currency?: "INR" | "USD";
+  sipAmountMinor?: number | null;
+  sipDayOfMonth?: number | null;
+  expectedReturnBps?: number | null;
+};
+
+export type LoanInput = {
+  principalMinor: number;
+  annualRateBps: number;
+  tenureMonths: number;
+  emiMinor?: number;
+  monthsElapsed: number;
+};
+
+export type PrepaymentInput = {
+  loanId: number;
+  amountMinor: number;
+  /** 0-based month index relative to the projection start (month 0 = today). */
+  monthOffset: number;
+};
+
+/**
+ * SIP future value. Contributes the SIP then grows: V[m] = (V[m-1] + sip) · (1+r).
+ * First contribution lands in month sipStartMonth (>= 1); month 0 = today's corpus.
+ * real[] is the whole series deflated at annualInflationBps.
+ */
+export function projectSip(params: {
+  currentValueMinor: number;
+  sipAmountMinor: number | null;
+  sipStartMonth: number;
+  expectedReturnBps: number;
+  months: number;
+  annualInflationBps: number;
+}): { nominal: number[]; real: number[] } {
+  const r = monthlyRate(params.expectedReturnBps);
+  const nominal: number[] = [params.currentValueMinor];
+  let v = params.currentValueMinor;
+  for (let m = 1; m <= params.months; m++) {
+    const sip = m >= Math.max(1, params.sipStartMonth) ? (params.sipAmountMinor ?? 0) : 0;
+    v = (v + sip) * (1 + r);
+    nominal.push(v);
+  }
+  return { nominal, real: deflate(nominal, params.annualInflationBps) };
+}
+
+/**
+ * Net worth projection. Loans and investments evolve independently (no budget
+ * coupling). USD positions convert once at month 0. Nominal index 0 = today;
+ * real[] deflates the whole (assets − liabilities) series.
+ */
+export function projectNetWorth(params: {
+  investments: InvestmentInput[];
+  loans: LoanInput[];
+  prepayments: PrepaymentInput[];
+  months: number;
+  annualInflationBps: number;
+  usdToInrRateBps: number;
+}): {
+  nominal: number[];
+  real: number[];
+  assets: number[];
+  liabilities: number[];
+  loansOutstanding: number[][]; // per loan, outstanding per month index 0..months
+} {
+  const { months, annualInflationBps, usdToInrRateBps } = params;
+
+  // Investments: convert USD once at month 0, then grow with SIP.
+  const assets: number[] = new Array(months + 1).fill(0);
+  for (const inv of params.investments) {
+    const start =
+      inv.currency === "USD"
+        ? convertMinor(inv.currentValueMinor, usdToInrRateBps)
+        : inv.currentValueMinor;
+    const r = monthlyRate(inv.expectedReturnBps ?? 0); // cash (null) grows at 0%
+    let v = start;
+    assets[0] += v;
+    for (let m = 1; m <= months; m++) {
+      v = (v + (inv.sipAmountMinor ?? 0)) * (1 + r);
+      assets[m] += v;
+    }
+  }
+
+  // Loans: full schedule per loan; skip monthsElapsed months (already elapsed).
+  const liabilities: number[] = new Array(months + 1).fill(0);
+  const loansOutstanding: number[][] = [];
+  for (let li = 0; li < params.loans.length; li++) {
+    const loan = params.loans[li];
+    const extra = params.prepayments
+      .filter((p) => p.loanId === li)
+      .map((p) => ({
+        amountMinor: p.amountMinor,
+        afterMonth: Math.max(1, loan.monthsElapsed + 1 + p.monthOffset),
+      }));
+    let schedule: AmortRow[];
+    try {
+      schedule = amortize(loan.principalMinor, loan.annualRateBps, loan.tenureMonths, extra);
+    } catch (e) {
+      if (e instanceof RangeError) continue; // invalid loan params: skip
+      throw e;
+    }
+    const outstanding: number[] = [];
+    for (let m = 0; m <= months; m++) {
+      const idx = loan.monthsElapsed + m;
+      const value = idx >= schedule.length ? 0 : schedule[idx].outstandingMinor;
+      outstanding.push(value);
+      liabilities[m] += value;
+    }
+    loansOutstanding.push(outstanding);
+  }
+
+  const nominal: number[] = [];
+  for (let m = 0; m <= months; m++) nominal.push(assets[m] - liabilities[m]);
+
+  return { nominal, real: deflate(nominal, annualInflationBps), assets, liabilities, loansOutstanding };
 }

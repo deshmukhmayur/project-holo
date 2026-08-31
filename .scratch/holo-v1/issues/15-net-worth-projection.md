@@ -4,11 +4,11 @@
 
 **Blocked by:** 14.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Projection page with horizon input and 5y/10y/20y presets
-- [ ] uPlot chart of the projected series, defaulting to Real Values, toggleable to Nominal
-- [ ] Inflation slider/input per run (default 8%), not persisted
-- [ ] Simulated prepayments alter the projected loan trajectory
-- [ ] Engine functions usable in browser islands and via `/api/simulate/*` wrappers mirroring engine signatures
-- [ ] Engine tests cover all 11 ticket-03 scenarios (SIP alignment, USD conversion, deflation, cash behavior, long horizons)
+- [x] Projection page with horizon input and 5y/10y/20y presets
+- [x] uPlot chart of the projected series, defaulting to Real Values, toggleable to Nominal
+- [x] Inflation slider/input per run (default 8%), not persisted
+- [x] Simulated prepayments alter the projected loan trajectory
+- [x] Engine functions usable in browser islands and via `/api/simulate/*` wrappers mirroring engine signatures
+- [x] Engine tests cover all 11 ticket-03 scenarios (SIP alignment, USD conversion, deflation, cash behavior, long horizons)
