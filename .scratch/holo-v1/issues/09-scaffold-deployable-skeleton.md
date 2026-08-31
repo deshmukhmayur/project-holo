@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] App builds and serves on port 4321 (standalone node adapter under Bun)
-- [ ] `/api/health` returns a 200
-- [ ] Shared money util exists for minor-unit and basis-point scaling
-- [ ] Containerfile (Bun build → slim arm64 runtime) builds
-- [ ] compose.yaml mounts `holo-data` at `/data` and passes its healthcheck
+- [x] App builds and serves on port 4321 (standalone node adapter under Bun)
+- [x] `/api/health` returns a 200
+- [x] Shared money util exists for minor-unit and basis-point scaling
+- [x] Containerfile (Bun build → slim arm64 runtime) builds
+- [x] compose.yaml mounts `holo-data` at `/data` and passes its healthcheck

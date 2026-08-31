@@ -30,7 +30,7 @@ A spec with ADRs covering the domain model, Drizzle schema, simulation engine de
 
 All `ready-for-agent`, in dependency order:
 
-- [09 Scaffold and deployable skeleton](issues/09-scaffold-deployable-skeleton.md) — unblocked
+- [09 Scaffold and deployable skeleton](issues/09-scaffold-deployable-skeleton.md) — resolved
 - [10 Expenses, Contributors, and Exchange Rates](issues/10-expenses-contributors-exchange-rates.md) — blocked by 09
 - [11 Loans and amortization](issues/11-loans-amortization.md) — blocked by 09
 - [12 Prepayments](issues/12-prepayments.md) — blocked by 11
@@ -39,7 +39,7 @@ All `ready-for-agent`, in dependency order:
 - [15 Net Worth projection](issues/15-net-worth-projection.md) — blocked by 14
 - [16 CSV export, PWA, deployment docs](issues/16-csv-pwa-deployment-docs.md) — blocked by 10
 
-Frontier: 09 only.
+Frontier: 10, 11, 13 (unblocked once 09 is done).
 
 ## Not yet specified
 
