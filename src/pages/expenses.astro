@@ -1,8 +1,8 @@
 ---
 import AppLayout from "../layouts/AppLayout.astro";
+import ExpensesApp from "../components/ExpensesApp";
 ---
 
 <AppLayout current="/expenses">
-  <h1 class="text-2xl font-semibold mb-4">Expenses</h1>
-  <p class="text-stone-500">Coming soon.</p>
+  <ExpensesApp client:load />
 </AppLayout>
