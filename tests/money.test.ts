@@ -73,3 +73,8 @@ describe("indian formatting", () => {
     expect(formatWholeMinor(741970352)).toBe("₹74,19,704");
   });
 });
+
+test("formatWholeMinor keeps the sign", () => {
+  expect(formatWholeMinor(-4442025550)).toBe("-₹4,44,20,255");
+  expect(formatWholeMinor(741970352)).toBe("₹74,19,704");
+});

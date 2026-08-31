@@ -62,7 +62,7 @@ function trimNum(n: number): string {
 
 /** Full rupee value with Indian grouping, no decimals — for chart legends/tooltips. */
 export function formatWholeMinor(minor: number): string {
-  return `₹${groupIndian(Math.round(minor / 100))}`;
+  return `${minor < 0 ? "-₹" : "₹"}${groupIndian(Math.abs(Math.round(minor / 100)))}`;
 }
 
 /** Format a basis-point rate for display: 850 → "8.50%" */
