@@ -46,6 +46,8 @@ export default function ProjectionPanel() {
     void run();
   }, [months, inflationPct]);
 
+  const baseYear = new Date().getFullYear(); // calendar year at month 0
+
   useEffect(() => {
     if (!series || !chartRef.current) return;
     const deflator = (1 + inflationBps() / 120_000);
@@ -66,7 +68,7 @@ export default function ProjectionPanel() {
           label: "Year",
           time: false,
           value: (_u: uPlot, v: number | null) =>
-            v == null ? null : `Year ${Math.round(v * 10) / 10}`,
+            v == null ? null : `${baseYear + Math.round(v)}`,
         },
         {
           label: mode === "real" ? "Net worth (real)" : "Net worth",
@@ -89,8 +91,9 @@ export default function ProjectionPanel() {
       ],
       axes: [
         {
-          label: "years",
-          values: (_u: uPlot, vals: number[]) => vals.map((v) => `${v.toFixed(1)}y`),
+          label: "calendar year",
+          values: (_u: uPlot, vals: number[]) =>
+            vals.map((v) => `${baseYear + Math.round(v)}`),
         },
         {
           values: (_u: uPlot, vals: number[]) => vals.map((v) => formatCompactMinor(v)),
