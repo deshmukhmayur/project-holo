@@ -66,7 +66,7 @@ export default function ProjectionPanel() {
           label: "Year",
           time: false,
           value: (_u: uPlot, v: number | null) =>
-            v == null ? null : `${v.toFixed(1)}y`,
+            v == null ? null : `Year ${Math.round(v * 10) / 10}`,
         },
         {
           label: mode === "real" ? "Net worth (real)" : "Net worth",
