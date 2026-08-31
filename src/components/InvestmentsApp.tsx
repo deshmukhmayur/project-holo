@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { formatBps, formatMinor, formatRateBps } from "../lib/money";
+import { convertMinor, formatBps, formatMinor, formatRateBps, ratioToBps, toMinor } from "../lib/money";
 
 const TYPES = [
   "stock", "mutual_fund", "etf", "fixed_deposit", "ppf", "epf", "cash", "rsu", "espp", "other",
@@ -21,6 +21,7 @@ type Investment = {
 
 export default function InvestmentsApp() {
   const [investments, setInvestments] = useState<Investment[]>([]);
+  const [rateBps, setRateBps] = useState<number | null>(null);
   const [editing, setEditing] = useState<Investment | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,9 @@ export default function InvestmentsApp() {
 
   useEffect(() => {
     void load();
+    void fetch("/api/exchange-rates")
+      .then((r) => r.json())
+      .then((rate) => setRateBps(rate.rateBps));
   }, []);
 
   const openCreate = () => {
@@ -77,13 +81,13 @@ export default function InvestmentsApp() {
     setError(null);
     const body: Record<string, unknown> = {
       name: form.name || null,
-      currentValueMinor: Math.round(parseFloat(form.currentValue) * 100),
+      currentValueMinor: toMinor(parseFloat(form.currentValue)),
       currency: form.currency,
       type: form.type,
-      expectedReturnBps: form.expectedReturn ? Math.round(parseFloat(form.expectedReturn) * 100) : null,
+      expectedReturnBps: form.expectedReturn ? ratioToBps(parseFloat(form.expectedReturn) / 100) : null,
       startDate: form.startDate,
       paidBy: form.paidBy,
-      sipAmountMinor: form.sipAmount ? Math.round(parseFloat(form.sipAmount) * 100) : null,
+      sipAmountMinor: form.sipAmount ? toMinor(parseFloat(form.sipAmount)) : null,
       sipDayOfMonth: form.sipAmount ? parseInt(form.sipDay, 10) : null,
     };
     const res = await fetch(
@@ -109,7 +113,7 @@ export default function InvestmentsApp() {
   };
 
   const totalInr = investments.reduce(
-    (sum, i) => sum + (i.currency === "INR" ? i.currentValueMinor : Math.round(i.currentValueMinor * 83)),
+    (sum, i) => sum + (i.currency === "INR" ? i.currentValueMinor : convertMinor(i.currentValueMinor, rateBps ?? 830_000)),
     0,
   );
 

@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { getDb } from "../../db";
 import { loans, prepayments, type Loan } from "../../db/schema";
 import { amortize, calcEmi, type AmortRow } from "../simulation/engine";
@@ -105,6 +105,22 @@ export async function createLoan(input: LoanCreate): Promise<Loan> {
   const [row] = await db()
     .insert(loans)
     .values({ ...input, currency: input.currency as Loan["currency"] })
+    .returning();
+  return row;
+}
+
+export async function updateLoan(
+  id: number,
+  input: LoanCreate,
+): Promise<Loan | undefined> {
+  const [row] = await db()
+    .update(loans)
+    .set({
+      ...input,
+      currency: input.currency as Loan["currency"],
+      updatedAt: sql`(unixepoch())` as unknown as string,
+    })
+    .where(eq(loans.id, id))
     .returning();
   return row;
 }

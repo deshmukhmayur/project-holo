@@ -11,8 +11,8 @@ const jsonRequest = (method: string, url: string, body?: unknown) =>
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
-const ctx = (request: Request) =>
-  ({ request, params: {}, url: new URL(request.url) }) as Parameters<typeof simulateRoute>[0];
+const ctx = (request: Request, params: Record<string, string> = {}) =>
+  ({ request, params, url: new URL(request.url) }) as Parameters<typeof simulateRoute>[0];
 
 beforeEach(() => {
   const { db } = createInMemoryDb();
@@ -102,5 +102,47 @@ describe("POST /api/simulate/net-worth", () => {
   test("invalid body returns 400", async () => {
     const res = await simulateRoute(ctx(jsonRequest("POST", "http://x/api/simulate/net-worth", { months: -5 })));
     expect(res.status).toBe(400);
+  });
+});
+
+describe("stored prepayments in projections", () => {
+  const createLoan = async () =>
+    (
+      await createLoanRoute(
+        ctx(
+          jsonRequest("POST", "http://x/api/loans", {
+            name: "Home",
+            principalMinor: 5_000_000,
+            currency: "INR",
+            annualRateBps: 850,
+            tenureMonths: 240,
+            startDate: "2026-08-01",
+            paidBy: "Me",
+          }),
+        ),
+      )
+    ).json();
+
+  test("recorded prepayments alter the projection", async () => {
+    const loan = await createLoan();
+    const base = await (
+      await simulateRoute(ctx(jsonRequest("POST", "http://x/api/simulate/net-worth", { months: 120 })))
+    ).json();
+    const addPrepay = (await import("../../src/pages/api/loans/[id]/prepayments/index")).POST;
+    const res = await addPrepay(
+      ctx(
+        jsonRequest("POST", `http://x/api/loans/${loan.id}/prepayments`, {
+          amountMinor: 500_000,
+          date: "2026-08-05",
+        }),
+        { id: String(loan.id) },
+      ) as never,
+    );
+    expect(res.status).toBe(201);
+    const withPrepay = await (
+      await simulateRoute(ctx(jsonRequest("POST", "http://x/api/simulate/net-worth", { months: 120 })))
+    ).json();
+    // the recorded prepayment is baked into the projected liabilities
+    expect(withPrepay.liabilities[120]).toBeLessThan(base.liabilities[120]);
   });
 });

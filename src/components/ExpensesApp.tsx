@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { formatMinor, formatRateBps, formatBps } from "../lib/money";
+import { formatMinor, formatRateBps, toMinor } from "../lib/money";
 
 const CATEGORIES = [
   "groceries", "dining", "utilities", "rent", "travel",
@@ -56,7 +56,7 @@ export default function ExpensesApp() {
   const submitExpense = async (e: Event) => {
     e.preventDefault();
     setError(null);
-    const amountMinor = Math.round(parseFloat(form.amount) * 100);
+    const amountMinor = toMinor(parseFloat(form.amount));
     const body: Record<string, unknown> = {
       amountMinor,
       currency: form.currency,

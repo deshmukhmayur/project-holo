@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { eq } from "drizzle-orm";
 import { getDb } from "../../db";
-import { investments, loans } from "../../db/schema";
+import { investments, loans, prepayments } from "../../db/schema";
 import { listLoans } from "./loans";
 import { getCurrentRateBps } from "./expenses";
 import {
@@ -39,11 +40,34 @@ export async function runNetWorthSimulation(request: NetWorthSimulationRequest) 
     return (ty - fy) * 12 + (tm - fm);
   };
 
-  const prepayments: PrepaymentInput[] = request.simulatedPrepayments.map((p) => ({
-    loanId: loanRows.findIndex((l) => l.id === p.loanId),
-    amountMinor: p.amountMinor,
-    monthOffset: Math.max(0, monthsBetween(today, p.date)),
-  })).filter((p) => p.loanId >= 0);
+  const loanIndex = new Map(loanRows.map((l, i) => [l.id, i]));
+
+  // Stored prepayments (already recorded): mapped by their dates, past or future.
+  const prepaymentInputs: PrepaymentInput[] = [];
+  for (const loan of loanRows) {
+    for (const p of await getDb()
+      .select()
+      .from(prepayments)
+      .where(eq(prepayments.loanId, loan.id))) {
+      const idx = loanIndex.get(loan.id)!;
+      prepaymentInputs.push({
+        loanId: idx,
+        amountMinor: p.amountMinor,
+        monthOffset: monthsBetween(today, p.date),
+      });
+    }
+  }
+
+  // Simulated future prepayments (not persisted).
+  for (const p of request.simulatedPrepayments) {
+    const idx = loanIndex.get(p.loanId);
+    if (idx === undefined) continue;
+    prepaymentInputs.push({
+      loanId: idx,
+      amountMinor: p.amountMinor,
+      monthOffset: Math.max(0, monthsBetween(today, p.date)),
+    });
+  }
 
   return projectNetWorth({
     investments: investmentRows.map((inv) => ({
@@ -59,7 +83,7 @@ export async function runNetWorthSimulation(request: NetWorthSimulationRequest) 
       tenureMonths: l.tenureMonths,
       monthsElapsed: Math.max(0, monthsBetween(l.startDate, today)),
     })),
-    prepayments,
+    prepayments: prepaymentInputs,
     months: request.months,
     annualInflationBps: request.annualInflationBps,
     usdToInrRateBps: rateBps,

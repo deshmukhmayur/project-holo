@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatMinor } from "../lib/money";
+import { formatMinor, ratioToBps } from "../lib/money";
 
 type Series = {
   nominal: number[];
@@ -27,7 +27,7 @@ export default function ProjectionPanel() {
   const [prepayDate, setPrepayDate] = useState("");
   const chartRef = useRef<HTMLDivElement>(null);
 
-  const inflationBps = () => Math.round(parseFloat(inflationPct || String(DEFAULT_INFLATION)) * 100);
+  const inflationBps = () => ratioToBps(parseFloat(inflationPct || String(DEFAULT_INFLATION)) / 100);
 
   const run = async (simulated: { loanId: number; amountMinor: number; date: string }[] = []) => {
     const res = await fetch("/api/simulate/net-worth", {

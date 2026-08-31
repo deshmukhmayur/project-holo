@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { formatMinor, formatRateBps } from "../lib/money";
+import { formatMinor, formatRateBps, ratioToBps, toMinor } from "../lib/money";
 
 const CURRENCIES = ["INR", "USD"] as const;
 
@@ -77,9 +77,9 @@ export default function LoansApp() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         name: form.name,
-        principalMinor: Math.round(parseFloat(form.principal) * 100),
+        principalMinor: toMinor(parseFloat(form.principal)),
         currency: form.currency,
-        annualRateBps: Math.round(parseFloat(form.annualRate) * 100),
+        annualRateBps: ratioToBps(parseFloat(form.annualRate) / 100),
         tenureMonths: parseInt(form.tenureMonths, 10),
         startDate: form.startDate,
         paidBy: form.paidBy,
@@ -108,7 +108,7 @@ export default function LoansApp() {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        amountMinor: Math.round(parseFloat(String(fd.get("amount"))) * 100),
+        amountMinor: toMinor(parseFloat(String(fd.get("amount")))),
         date: String(fd.get("date")),
       }),
     });
