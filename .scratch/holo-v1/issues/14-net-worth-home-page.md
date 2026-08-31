@@ -4,10 +4,10 @@
 
 **Blocked by:** 10, 11, 13.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] `GET /api/net-worth` returns the full dashboard snapshot
-- [ ] `/net-worth` is the home page with Assets/Liabilities breakdown panel
-- [ ] USD Investments valued at the current stored Exchange Rate
-- [ ] Empty states sketched in ticket 05's mockups are implemented
-- [ ] API tests cover snapshot math including multi-currency valuation
+- [x] `GET /api/net-worth` returns the full dashboard snapshot
+- [x] `/net-worth` is the home page with Assets/Liabilities breakdown panel
+- [x] USD Investments valued at the current stored Exchange Rate
+- [x] Empty states sketched in ticket 05's mockups are implemented
+- [x] API tests cover snapshot math including multi-currency valuation

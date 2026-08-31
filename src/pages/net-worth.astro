@@ -1,8 +1,8 @@
 ---
 import AppLayout from "../layouts/AppLayout.astro";
+import NetWorthApp from "../components/NetWorthApp";
 ---
 
 <AppLayout current="/net-worth">
-  <h1 class="text-2xl font-semibold mb-4">Net Worth</h1>
-  <p class="text-stone-500">Coming soon.</p>
+  <NetWorthApp client:load />
 </AppLayout>
