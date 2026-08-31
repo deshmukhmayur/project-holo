@@ -4,10 +4,10 @@
 
 **Blocked by:** 11.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Record a Prepayment against a Loan via the API
-- [ ] Revised schedule shows reduced tenure
-- [ ] Total interest saved displayed
-- [ ] Prepayment ≥ outstanding principal pays the loan off cleanly (no negative balances)
-- [ ] Engine tests cover prepayment clamping from the ticket-03 scenario list
+- [x] Record a Prepayment against a Loan via the API
+- [x] Revised schedule shows reduced tenure
+- [x] Total interest saved displayed
+- [x] Prepayment ≥ outstanding principal pays the loan off cleanly (no negative balances)
+- [x] Engine tests cover prepayment clamping from the ticket-03 scenario list

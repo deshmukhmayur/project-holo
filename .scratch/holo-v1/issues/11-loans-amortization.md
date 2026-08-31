@@ -4,11 +4,11 @@
 
 **Blocked by:** 09.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Create/read/delete Loans over the API (rates in basis points, money in minor units)
-- [ ] EMI derived from principal, rate, and tenure
-- [ ] Month-by-month amortization schedule view: interest component, principal component, outstanding principal
-- [ ] Balloon final payment rounding handled; no negative balances
-- [ ] Loan marked fully paid leaves active views
-- [ ] Engine tests cover EMI math and schedule edge cases from the ticket-03 scenario list
+- [x] Create/read/delete Loans over the API (rates in basis points, money in minor units)
+- [x] EMI derived from principal, rate, and tenure
+- [x] Month-by-month amortization schedule view: interest component, principal component, outstanding principal
+- [x] Balloon final payment rounding handled; no negative balances
+- [x] Loan marked fully paid leaves active views
+- [x] Engine tests cover EMI math and schedule edge cases from the ticket-03 scenario list

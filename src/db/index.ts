@@ -14,10 +14,17 @@ export function createDb(path = databasePath()) {
 }
 
 let singleton: DB | undefined;
+let override: DB | undefined;
 
 export function getDb(): DB {
+  if (override) return override;
   singleton ??= createDb().db;
   return singleton;
+}
+
+/** Test seam: route handlers and services use this db instead of the file-backed one. */
+export function setDbForTests(db: DB) {
+  override = db;
 }
 
 export function createInMemoryDb() {

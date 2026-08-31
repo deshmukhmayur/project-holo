@@ -1,6 +1,5 @@
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { getDb } from "../../db";
-import type { DB } from "../../db";
 import {
   exchangeRates,
   expenses,
@@ -10,15 +9,8 @@ import {
 import { convertMinor } from "../money";
 import type { ExpenseFilter } from "./schemas";
 
-let testDb: DB | undefined;
-
-/** Test seam: use an in-memory database instead of the file-backed one. */
-export function setDbForTests(db: DB) {
-  testDb = db;
-}
-
-function db(): DB {
-  return testDb ?? getDb();
+function db() {
+  return getDb();
 }
 
 export async function getCurrentRateBps(): Promise<number> {

@@ -32,14 +32,14 @@ All `ready-for-agent`, in dependency order:
 
 - [09 Scaffold and deployable skeleton](issues/09-scaffold-deployable-skeleton.md) — resolved
 - [10 Expenses, Contributors, and Exchange Rates](issues/10-expenses-contributors-exchange-rates.md) — resolved
-- [11 Loans and amortization](issues/11-loans-amortization.md) — blocked by 09
-- [12 Prepayments](issues/12-prepayments.md) — blocked by 11
+- [11 Loans and amortization](issues/11-loans-amortization.md) — resolved
+- [12 Prepayments](issues/12-prepayments.md) — resolved
 - [13 Investments and SIPs](issues/13-investments-sips.md) — blocked by 09
 - [14 Net Worth home page](issues/14-net-worth-home-page.md) — blocked by 10, 11, 13
 - [15 Net Worth projection](issues/15-net-worth-projection.md) — blocked by 14
 - [16 CSV export, PWA, deployment docs](issues/16-csv-pwa-deployment-docs.md) — blocked by 10
 
-Frontier: 11, 13 (12 blocked by 11; 14 by 10, 11, 13).
+Frontier: 13 (14 blocked by 13).
 
 ## Not yet specified
 

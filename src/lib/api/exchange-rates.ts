@@ -1,17 +1,9 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "../../db";
-import type { DB } from "../../db";
 import { exchangeRates } from "../../db/schema";
 
-let testDb: DB | undefined;
-
-/** Test seam: use an in-memory database instead of the file-backed one. */
-export function setDbForTests(db: DB) {
-  testDb = db;
-}
-
-function db(): DB {
-  return testDb ?? getDb();
+function db() {
+  return getDb();
 }
 
 let testFetch: typeof fetch | undefined;

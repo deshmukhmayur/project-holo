@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { createInMemoryDb } from "../../src/db";
-import { setDbForTests } from "../../src/lib/api/expenses";
-import { setDbForTests as setRateDb } from "../../src/lib/api/exchange-rates";
+import { setDbForTests } from "../../src/db";
+
 import { GET as listExpensesRoute, POST as createExpenseRoute } from "../../src/pages/api/expenses/index";
 import { DELETE as deleteExpenseRoute, PUT as updateExpenseRoute, GET as getExpenseRoute } from "../../src/pages/api/expenses/[id]";
 import { GET as getRateRoute, POST as postRateRoute } from "../../src/pages/api/exchange-rates/index";
@@ -30,7 +30,6 @@ const inrExpense = {
 beforeEach(() => {
   const { db } = createInMemoryDb();
   setDbForTests(db);
-  setRateDb(db);
   setFetchForTests(undefined);
 });
 
