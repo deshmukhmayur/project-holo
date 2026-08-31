@@ -30,12 +30,39 @@ export function toMajor(minor: number): number {
 
 export function formatMinor(minor: number, currency = "INR"): string {
   const symbol = currency === "INR" ? "₹" : "$";
-  const major = toMajor(minor);
-  const formatted = Math.abs(major).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return `${major < 0 ? "-" : ""}${symbol}${formatted}`;
+  const negative = minor < 0;
+  const whole = Math.floor(Math.abs(minor) / 100);
+  const frac = Math.abs(minor) % 100;
+  return `${negative ? "-" : ""}${symbol}${groupIndian(whole)}.${String(frac).padStart(2, "0")}`;
+}
+
+/** Indian standard grouping: 10000000 → "1,00,00,000" */
+export function groupIndian(whole: number): string {
+  const digits = String(Math.abs(Math.trunc(whole)));
+  if (digits.length <= 3) return digits;
+  const [last3, rest] = [digits.slice(-3), digits.slice(0, -3)];
+  return `${rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",")},${last3}`;
+}
+
+/** Compact display for chart axes: 1000 → "1k", 100000 → "1L", 10000000 → "1Cr" */
+export function formatCompactMinor(minor: number): string {
+  const rupees = minor / 100;
+  const sign = rupees < 0 ? "-" : "";
+  const abs = Math.abs(rupees);
+  if (abs >= 1e7) return `${sign}₹${trimNum(abs / 1e7)}Cr`;
+  if (abs >= 1e5) return `${sign}₹${trimNum(abs / 1e5)}L`;
+  if (abs >= 1e3) return `${sign}₹${trimNum(abs / 1e3)}k`;
+  return `${sign}₹${trimNum(abs)}`;
+}
+
+function trimNum(n: number): string {
+  // up to 2 decimals, trailing zeros trimmed
+  return String(Math.round(n * 100) / 100);
+}
+
+/** Full rupee value with Indian grouping, no decimals — for chart legends/tooltips. */
+export function formatWholeMinor(minor: number): string {
+  return `₹${groupIndian(Math.round(minor / 100))}`;
 }
 
 /** Format a basis-point rate for display: 850 → "8.50%" */

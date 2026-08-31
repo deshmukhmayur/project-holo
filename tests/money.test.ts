@@ -3,7 +3,10 @@ import {
   bpsToRatio,
   convertMinor,
   formatBps,
+  formatCompactMinor,
   formatMinor,
+  formatWholeMinor,
+  groupIndian,
   formatRateBps,
   ratioToBps,
   toMajor,
@@ -39,5 +42,34 @@ describe("money", () => {
     expect(formatMinor(-12345, "USD")).toBe("-$123.45");
     expect(formatBps(850)).toBe("8.50%");
     expect(formatRateBps(830000)).toBe("83.00");
+  });
+});
+
+describe("indian formatting", () => {
+  test("groupIndian uses the 2-2-3 Indian comma style", () => {
+    expect(groupIndian(1000)).toBe("1,000");
+    expect(groupIndian(100000)).toBe("1,00,000");
+    expect(groupIndian(10000000)).toBe("1,00,00,000");
+    expect(groupIndian(123)).toBe("123");
+    expect(groupIndian(-100000)).toBe("1,00,000"); // magnitude only; sign handled by callers
+  });
+
+  test("formatMinor groups Indian-style with decimals", () => {
+    expect(formatMinor(10000000, "INR")).toBe("₹1,00,000.00");
+    expect(formatMinor(100, "INR")).toBe("₹1.00");
+  });
+
+  test("formatCompactMinor abbreviates k/L/Cr", () => {
+    expect(formatCompactMinor(100_000)).toBe("₹1k");
+    expect(formatCompactMinor(10000000)).toBe("₹1L");
+    expect(formatCompactMinor(1000000000)).toBe("₹1Cr");
+    expect(formatCompactMinor(1500000)).toBe("₹15k");
+    expect(formatCompactMinor(-10000000)).toBe("-₹1L");
+    expect(formatCompactMinor(99900)).toBe("₹999");
+  });
+
+  test("formatWholeMinor shows full Indian-grouped rupees", () => {
+    expect(formatWholeMinor(10000000)).toBe("₹1,00,000");
+    expect(formatWholeMinor(741970352)).toBe("₹74,19,704");
   });
 });

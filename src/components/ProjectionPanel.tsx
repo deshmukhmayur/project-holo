@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
-import { formatMinor, ratioToBps } from "../lib/money";
+import { formatCompactMinor, formatMinor, formatWholeMinor, ratioToBps } from "../lib/money";
 
 type Series = {
   nominal: number[];
@@ -61,16 +61,39 @@ export default function ProjectionPanel() {
       width: chartRef.current.clientWidth,
       height: 300,
       series: [
-        {},
-        { label: mode === "real" ? "Net worth (real)" : "Net worth", stroke: "#1c1917", width: 2 },
-        { label: "Assets", stroke: "#16a34a", width: 1 },
-        { label: "Liabilities", stroke: "#dc2626", width: 1 },
+        {
+          // x: years, not timestamps — disable uPlot's time detection
+          label: "Year",
+          time: false,
+          value: (_u: uPlot, v: number | null) =>
+            v == null ? null : `${v.toFixed(1)}y`,
+        },
+        {
+          label: mode === "real" ? "Net worth (real)" : "Net worth",
+          stroke: "#1c1917",
+          width: 2,
+          value: (_u: uPlot, v: number | null) => (v == null ? null : formatWholeMinor(v)),
+        },
+        {
+          label: "Assets",
+          stroke: "#16a34a",
+          width: 1,
+          value: (_u: uPlot, v: number | null) => (v == null ? null : formatWholeMinor(v)),
+        },
+        {
+          label: "Liabilities",
+          stroke: "#dc2626",
+          width: 1,
+          value: (_u: uPlot, v: number | null) => (v == null ? null : formatWholeMinor(v)),
+        },
       ],
       axes: [
-        { label: "years" },
         {
-          values: (_u: uPlot, vals: number[]) =>
-            vals.map((v) => formatMinor(v, "INR").replace(/\.\d\d$/, "")),
+          label: "years",
+          values: (_u: uPlot, vals: number[]) => vals.map((v) => `${v.toFixed(1)}y`),
+        },
+        {
+          values: (_u: uPlot, vals: number[]) => vals.map((v) => formatCompactMinor(v)),
         },
       ],
     };
