@@ -202,6 +202,17 @@ export default function ExpensesApp() {
         </div>
       </div>
 
+      <div class="text-right">
+        <a
+          class="inline-block rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50"
+          href={`/api/expenses/export.csv?${new URLSearchParams(
+            Object.entries(filter).filter(([, v]) => v !== ""),
+          )}`}
+        >
+          Export CSV
+        </a>
+      </div>
+
       {expenses.length === 0 ? (
         <div class="rounded border border-dashed border-stone-300 p-10 text-center text-stone-500">
           No expenses yet. Add your first expense to get started.

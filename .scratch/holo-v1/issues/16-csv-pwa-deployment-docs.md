@@ -4,8 +4,8 @@
 
 **Blocked by:** 10.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] CSV export endpoint honors the shared Expense filters, generated server-side
-- [ ] PWA installable on a phone
-- [ ] README covers deployment, backup, Tailscale serving, and PWA install
+- [x] CSV export endpoint honors the shared Expense filters, generated server-side
+- [x] PWA installable on a phone
+- [x] README covers deployment, backup, Tailscale serving, and PWA install

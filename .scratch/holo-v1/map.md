@@ -37,9 +37,9 @@ All `ready-for-agent`, in dependency order:
 - [13 Investments and SIPs](issues/13-investments-sips.md) — resolved
 - [14 Net Worth home page](issues/14-net-worth-home-page.md) — resolved
 - [15 Net Worth projection](issues/15-net-worth-projection.md) — resolved
-- [16 CSV export, PWA, deployment docs](issues/16-csv-pwa-deployment-docs.md) — blocked by 10
+- [16 CSV export, PWA, deployment docs](issues/16-csv-pwa-deployment-docs.md) — resolved
 
-Frontier: 16.
+Frontier: (all resolved).
 
 ## Not yet specified
 
