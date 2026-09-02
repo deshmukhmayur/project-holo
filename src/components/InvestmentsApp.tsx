@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Trash2 } from "lucide-preact";
 import { convertMinor, formatBps, formatMinor, formatRateBps, ratioToBps, toMinor } from "../lib/money";
 
 const TYPES = [
@@ -122,7 +123,7 @@ export default function InvestmentsApp() {
       <div class="flex items-center justify-between gap-4 flex-wrap">
         <h1 class="text-2xl font-semibold">Investments</h1>
         <button
-          class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700"
+          class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85"
           onClick={openCreate}
         >
           + Add Investment
@@ -130,16 +131,16 @@ export default function InvestmentsApp() {
       </div>
 
       {investments.length === 0 ? (
-        <div class="rounded border border-dashed border-stone-300 p-10 text-center text-stone-500">
+        <div class="rounded border border-dashed border-line-strong p-10 text-center text-ink-soft">
           No investments yet. Add everything value-holding: stocks, mutual funds, FDs, PPF, EPF, cash…
         </div>
       ) : (
         <div class="space-y-2">
           {investments.map((inv) => (
-            <div class="rounded border border-stone-200 bg-white p-4 flex items-center justify-between gap-4">
+            <div class="rounded border border-line bg-card p-4 flex items-center justify-between gap-4">
               <button class="text-left" onClick={() => openEdit(inv)}>
                 <div class="font-medium">{inv.name ?? inv.type}</div>
-                <div class="text-sm text-stone-500">
+                <div class="text-sm text-ink-soft">
                   {inv.type} · {inv.paidBy}
                   {inv.expectedReturnBps != null && <> · {formatBps(inv.expectedReturnBps)} expected</>}
                   {inv.sipAmountMinor != null && (
@@ -153,19 +154,19 @@ export default function InvestmentsApp() {
               <div class="flex items-center gap-4">
                 <div class="text-right">
                   <div class="font-semibold">{formatMinor(inv.currentValueMinor, inv.currency)}</div>
-                  <div class="text-xs text-stone-400">updated {inv.startDate}</div>
+                  <div class="text-xs text-ink-soft/60">updated {inv.startDate}</div>
                 </div>
                 <button
-                  class="text-stone-400 hover:text-red-600"
+                  class="text-ink-soft/60 hover:text-brick"
                   onClick={() => remove(inv.id)}
                   aria-label="Delete"
                 >
-                  ✕
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>
           ))}
-          <div class="text-right text-sm text-stone-600">
+          <div class="text-right text-sm text-ink-soft">
             Approx. total (INR):{" "}
             <span class="font-medium">{formatMinor(totalInr, "INR")}</span>
           </div>
@@ -178,7 +179,7 @@ export default function InvestmentsApp() {
           onClick={(e) => e.target === e.currentTarget && setShowForm(false)}
         >
           <form
-            class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto"
+            class="bg-card rounded-2xl shadow-lg p-6 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto"
             onSubmit={submit}
           >
             <h2 class="text-lg font-semibold">
@@ -186,39 +187,39 @@ export default function InvestmentsApp() {
             </h2>
             <div class="grid grid-cols-2 gap-3">
               <label class="text-sm block col-span-2">
-                <span class="text-stone-600">Name (optional)</span>
+                <span class="text-ink-soft">Name (optional)</span>
                 <input
                   value={form.name}
                   onInput={(e) => setForm({ ...form, name: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Current value</span>
+                <span class="text-ink-soft">Current value</span>
                 <input
                   type="number" step="0.01" min="0" required
                   value={form.currentValue}
                   onInput={(e) => setForm({ ...form, currentValue: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Currency</span>
+                <span class="text-ink-soft">Currency</span>
                 <select
                   value={form.currency}
                   onInput={(e) => setForm({ ...form, currency: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 >
                   <option value="INR">INR ₹</option>
                   <option value="USD">USD $</option>
                 </select>
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Type</span>
+                <span class="text-ink-soft">Type</span>
                 <select
                   value={form.type}
                   onInput={(e) => setForm({ ...form, type: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 >
                   {TYPES.map((t) => (
                     <option value={t}>{t.replace("_", " ")}</option>
@@ -226,63 +227,63 @@ export default function InvestmentsApp() {
                 </select>
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Expected return %/yr</span>
+                <span class="text-ink-soft">Expected return %/yr</span>
                 <input
                   type="number" step="0.01" min="0"
                   value={form.expectedReturn}
                   onInput={(e) => setForm({ ...form, expectedReturn: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                   placeholder="e.g. 8.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">SIP amount (optional)</span>
+                <span class="text-ink-soft">SIP amount (optional)</span>
                 <input
                   type="number" step="0.01" min="0"
                   value={form.sipAmount}
                   onInput={(e) => setForm({ ...form, sipAmount: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">SIP day (1–28)</span>
+                <span class="text-ink-soft">SIP day (1–28)</span>
                 <input
                   type="number" min="1" max="28"
                   value={form.sipDay}
                   onInput={(e) => setForm({ ...form, sipDay: (e.target as HTMLInputElement).value })}
                   disabled={!form.sipAmount}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5 disabled:bg-stone-100"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5 disabled:bg-line/40"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Start date</span>
+                <span class="text-ink-soft">Start date</span>
                 <input
                   type="date" required
                   value={form.startDate}
                   onInput={(e) => setForm({ ...form, startDate: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Contributor</span>
+                <span class="text-ink-soft">Contributor</span>
                 <input
                   required
                   value={form.paidBy}
                   onInput={(e) => setForm({ ...form, paidBy: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
             </div>
-            {error && <p class="text-sm text-red-600">{error}</p>}
+            {error && <p class="text-sm text-brick">{error}</p>}
             <div class="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                class="rounded border border-stone-300 px-4 py-2 text-sm hover:bg-stone-50"
+                class="rounded border border-line-strong px-4 py-2 text-sm hover:bg-butter-soft/60"
                 onClick={() => setShowForm(false)}
               >
                 Cancel
               </button>
-              <button class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700">
+              <button class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85">
                 Save
               </button>
             </div>

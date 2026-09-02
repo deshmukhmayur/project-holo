@@ -3,6 +3,7 @@
 
 export const MINOR_UNITS: Record<string, number> = { INR: 100, USD: 100 };
 export const BPS_PER_UNIT = 10_000;
+export const DEFAULT_INFLATION_BPS = 800;
 
 /** Ratio from basis points: 850 → 0.085 */
 export const bpsToRatio = (bps: number) => bps / BPS_PER_UNIT;

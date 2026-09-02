@@ -1,1 +1,75 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/karla";
+@import "@fontsource-variable/spline-sans-mono";
+
+/*
+  Kitchen Table tokens (ADR-0007).
+  Names are color-agnostic so dark mode is a remap, not a rewrite.
+  moss/brick are semantic-only: positive/negative money, assets/liabilities.
+*/
+@theme {
+  --color-paper: #faf5ea;
+  --color-card: #fffdf7;
+  --color-ink: #27231a;
+  --color-ink-soft: #6e6654;
+  --color-butter: #f5c34b;
+  --color-butter-soft: #fbebc4;
+  --color-moss: #3e7a52;
+  --color-moss-soft: #e4f0e2;
+  --color-brick: #bf4a32;
+  --color-brick-soft: #f8e3dc;
+  --color-line: #e9e1ce;
+  --color-line-strong: #d8cdb6;
+
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Karla Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
+
+  --shadow-soft: 0 1px 2px rgb(103 88 51 / 0.05), 0 4px 16px rgb(103 88 51 / 0.08);
+  --shadow-lifted: 0 2px 4px rgb(103 88 51 / 0.08), 0 12px 32px rgb(103 88 51 / 0.16);
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/*
+  Warm-tinted uPlot chrome. The stroke colors are read from these custom
+  properties at runtime by the chart code, so this is the single source.
+*/
+.uplot {
+  font-family: var(--font-mono);
+  color: var(--color-ink-soft);
+}
+.uplot .u-axis {
+  stroke: var(--color-line);
+}
+.uplot .u-title {
+  color: var(--color-ink);
+}
+
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sparkline polyline {
+  animation: draw-stroke 600ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

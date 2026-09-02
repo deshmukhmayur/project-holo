@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { Trash2 } from "lucide-preact";
 import { formatMinor, formatRateBps, toMinor } from "../lib/money";
 
 const CATEGORIES = [
@@ -124,23 +125,23 @@ export default function ExpensesApp() {
       <div class="flex items-center justify-between gap-4 flex-wrap">
         <h1 class="text-2xl font-semibold">Expenses</h1>
         <button
-          class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700"
+          class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85"
           onClick={() => setShowForm(true)}
         >
           + Add Expense
         </button>
       </div>
 
-      <div class="rounded border border-stone-200 bg-white p-3 text-sm">
+      <div class="rounded border border-line bg-card p-3 text-sm">
         <div class="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <span class="text-stone-500">INR per USD: </span>
+            <span class="text-ink-soft">INR per USD: </span>
             <span class="font-medium">{rate ? formatRateBps(rate.rateBps) : "—"}</span>
-            <span class="ml-2 text-xs text-stone-400">
+            <span class="ml-2 text-xs text-ink-soft/60">
               {rate ? `${rate.source} · updated ${new Date(Number(rate.updatedAt) * 1000).toLocaleString()}` : ""}
             </span>
             {rateStale && (
-              <span class="ml-2 rounded bg-amber-100 text-amber-800 px-1.5 py-0.5 text-xs">stale</span>
+              <span class="ml-2 rounded bg-butter-soft text-ink px-1.5 py-0.5 text-xs">stale</span>
             )}
           </div>
           <div class="flex items-center gap-2">
@@ -149,19 +150,19 @@ export default function ExpensesApp() {
                 type="number"
                 step="0.01"
                 placeholder="83.00"
-                class="w-24 rounded border border-stone-300 px-2 py-1"
+                class="w-24 rounded border border-line-strong px-2 py-1"
               />
-              <button class="rounded border border-stone-300 px-2 py-1 hover:bg-stone-50">Set</button>
+              <button class="rounded border border-line-strong px-2 py-1 hover:bg-butter-soft/60">Set</button>
             </form>
             <button
-              class="rounded border border-stone-300 px-2 py-1 hover:bg-stone-50"
+              class="rounded border border-line-strong px-2 py-1 hover:bg-butter-soft/60"
               onClick={fetchRate}
             >
               Fetch
             </button>
           </div>
         </div>
-        {rateMsg && <div class="mt-2 text-xs text-stone-500">{rateMsg}</div>}
+        {rateMsg && <div class="mt-2 text-xs text-ink-soft">{rateMsg}</div>}
       </div>
 
       <div class="flex gap-2 flex-wrap">
@@ -169,12 +170,12 @@ export default function ExpensesApp() {
           type="month"
           value={filter.month}
           onInput={(e) => setFilter({ ...filter, month: (e.target as HTMLInputElement).value })}
-          class="rounded border border-stone-300 px-2 py-1.5 text-sm"
+          class="rounded border border-line-strong px-2 py-1.5 text-sm"
         />
         <select
           value={filter.category}
           onInput={(e) => setFilter({ ...filter, category: (e.target as HTMLSelectElement).value })}
-          class="rounded border border-stone-300 px-2 py-1.5 text-sm"
+          class="rounded border border-line-strong px-2 py-1.5 text-sm"
         >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
@@ -184,7 +185,7 @@ export default function ExpensesApp() {
         <select
           value={filter.paidBy}
           onInput={(e) => setFilter({ ...filter, paidBy: (e.target as HTMLSelectElement).value })}
-          class="rounded border border-stone-300 px-2 py-1.5 text-sm"
+          class="rounded border border-line-strong px-2 py-1.5 text-sm"
         >
           <option value="">All contributors</option>
           {contributors.map((c) => (
@@ -192,19 +193,19 @@ export default function ExpensesApp() {
           ))}
         </select>
         <button
-          class="rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50"
+          class="rounded border border-line-strong px-3 py-1.5 text-sm hover:bg-butter-soft/60"
           onClick={loadExpenses}
         >
           Apply
         </button>
-        <div class="ml-auto self-center text-sm text-stone-600">
+        <div class="ml-auto self-center text-sm text-ink-soft">
           Total: <span class="font-medium">{formatMinor(totalInrMinor, "INR")}</span>
         </div>
       </div>
 
       <div class="text-right">
         <a
-          class="inline-block rounded border border-stone-300 px-3 py-1.5 text-sm hover:bg-stone-50"
+          class="inline-block rounded border border-line-strong px-3 py-1.5 text-sm hover:bg-butter-soft/60"
           href={`/api/expenses/export.csv?${new URLSearchParams(
             Object.entries(filter).filter(([, v]) => v !== ""),
           )}`}
@@ -214,13 +215,13 @@ export default function ExpensesApp() {
       </div>
 
       {expenses.length === 0 ? (
-        <div class="rounded border border-dashed border-stone-300 p-10 text-center text-stone-500">
+        <div class="rounded border border-dashed border-line-strong p-10 text-center text-ink-soft">
           No expenses yet. Add your first expense to get started.
         </div>
       ) : (
         <table class="w-full text-sm">
           <thead>
-            <tr class="text-left text-stone-500 border-b border-stone-200">
+            <tr class="text-left text-ink-soft border-b border-line">
               <th class="py-2 pr-2 font-medium">Date</th>
               <th class="py-2 pr-2 font-medium">Category</th>
               <th class="py-2 pr-2 font-medium">Paid by</th>
@@ -230,25 +231,25 @@ export default function ExpensesApp() {
           </thead>
           <tbody>
             {expenses.map((e) => (
-              <tr class="border-b border-stone-100">
+              <tr class="border-b border-line">
                 <td class="py-2 pr-2 whitespace-nowrap">{e.date}</td>
                 <td class="py-2 pr-2">{e.category}</td>
                 <td class="py-2 pr-2">{e.paidBy}</td>
                 <td class="py-2 text-right whitespace-nowrap">
                   {formatMinor(e.amountMinor, e.currency)}
                   {e.currency === "USD" && e.amountInrMinor != null && (
-                    <span class="ml-2 text-xs text-stone-400">
+                    <span class="ml-2 text-xs text-ink-soft/60">
                       ({formatMinor(e.amountInrMinor, "INR")} @ {formatRateBps(e.capturedRate!)})
                     </span>
                   )}
                 </td>
                 <td class="py-2 text-right">
                   <button
-                    class="text-stone-400 hover:text-red-600"
+                    class="text-ink-soft/60 hover:text-brick"
                     onClick={() => deleteExpense(e.id)}
                     aria-label="Delete"
                   >
-                    ✕
+                    <Trash2 size={14} aria-hidden="true" />
                   </button>
                 </td>
               </tr>
@@ -263,13 +264,13 @@ export default function ExpensesApp() {
           onClick={(e) => e.target === e.currentTarget && setShowForm(false)}
         >
           <form
-            class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md space-y-3"
+            class="bg-card rounded-2xl shadow-lg p-6 w-full max-w-md space-y-3"
             onSubmit={submitExpense}
           >
             <h2 class="text-lg font-semibold">Add Expense</h2>
             <div class="grid grid-cols-2 gap-3">
               <label class="text-sm block">
-                <span class="text-stone-600">Amount</span>
+                <span class="text-ink-soft">Amount</span>
                 <input
                   type="number"
                   step="0.01"
@@ -277,26 +278,26 @@ export default function ExpensesApp() {
                   required
                   value={form.amount}
                   onInput={(e) => setForm({ ...form, amount: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Currency</span>
+                <span class="text-ink-soft">Currency</span>
                 <select
                   value={form.currency}
                   onInput={(e) => setForm({ ...form, currency: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 >
                   <option value="INR">INR ₹</option>
                   <option value="USD">USD $</option>
                 </select>
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Category</span>
+                <span class="text-ink-soft">Category</span>
                 <select
                   value={form.category}
                   onInput={(e) => setForm({ ...form, category: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 >
                   {CATEGORIES.map((c) => (
                     <option value={c}>{c}</option>
@@ -304,23 +305,23 @@ export default function ExpensesApp() {
                 </select>
               </label>
               <label class="text-sm block">
-                <span class="text-stone-600">Date</span>
+                <span class="text-ink-soft">Date</span>
                 <input
                   type="date"
                   required
                   value={form.date}
                   onInput={(e) => setForm({ ...form, date: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
               <label class="text-sm block col-span-2">
-                <span class="text-stone-600">Contributor</span>
+                <span class="text-ink-soft">Contributor</span>
                 <input
                   list="contributor-options"
                   required
                   value={form.paidBy}
                   onInput={(e) => setForm({ ...form, paidBy: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                   placeholder="Who paid?"
                 />
                 <datalist id="contributor-options">
@@ -330,30 +331,30 @@ export default function ExpensesApp() {
                 </datalist>
               </label>
               <label class="text-sm block col-span-2">
-                <span class="text-stone-600">Description (optional)</span>
+                <span class="text-ink-soft">Description (optional)</span>
                 <input
                   type="text"
                   value={form.description}
                   onInput={(e) => setForm({ ...form, description: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-stone-300 px-2 py-1.5"
+                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
                 />
               </label>
             </div>
             {form.currency === "USD" && rate && (
-              <p class="text-xs text-stone-500">
+              <p class="text-xs text-ink-soft">
                 Will capture the current rate: {formatRateBps(rate.rateBps)} INR/USD
               </p>
             )}
-            {error && <p class="text-sm text-red-600">{error}</p>}
+            {error && <p class="text-sm text-brick">{error}</p>}
             <div class="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                class="rounded border border-stone-300 px-4 py-2 text-sm hover:bg-stone-50"
+                class="rounded border border-line-strong px-4 py-2 text-sm hover:bg-butter-soft/60"
                 onClick={() => setShowForm(false)}
               >
                 Cancel
               </button>
-              <button class="rounded bg-stone-900 text-white px-4 py-2 text-sm hover:bg-stone-700">
+              <button class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85">
                 Save
               </button>
             </div>

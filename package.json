@@ -12,9 +12,13 @@
   "dependencies": {
     "@astrojs/node": "^9.2.2",
     "@astrojs/preact": "^4.1.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/karla": "^5.3.0",
+    "@fontsource-variable/spline-sans-mono": "^5.3.0",
     "@tailwindcss/vite": "^4.1.11",
     "astro": "^5.12.0",
     "drizzle-orm": "^0.44.2",
+    "lucide-preact": "^1.39.0",
     "preact": "^10.26.9",
     "tailwindcss": "^4.1.11",
     "uplot": "^1.6.32",
@@ -23,6 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/bun": "^1.2.18",
+    "preact-render-to-string": "^6.7.0",
     "typescript": "^5.8.3"
   }
 }
