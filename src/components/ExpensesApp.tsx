@@ -1,6 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
-import { Trash2 } from "lucide-preact";
+import { Plus, RefreshCw, Trash2 } from "lucide-preact";
 import { formatMinor, formatRateBps, toMinor } from "../lib/money";
+import Badge from "./ui/Badge";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
+import Figure from "./ui/Figure";
+import Input from "./ui/Input";
+import Modal from "./ui/Modal";
+import Select from "./ui/Select";
 
 const CATEGORIES = [
   "groceries", "dining", "utilities", "rent", "travel",
@@ -31,7 +38,7 @@ const emptyForm = {
 };
 
 export default function ExpensesApp() {
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[] | null>(null);
   const [contributors, setContributors] = useState<string[]>([]);
   const [rate, setRate] = useState<Rate | null>(null);
   const [filter, setFilter] = useState({ month: "", category: "", paidBy: "" });
@@ -114,98 +121,102 @@ export default function ExpensesApp() {
     setRateMsg(result.fellBack ? "Fetch failed — using last known rate." : "Rate fetched from Frankfurter.");
   };
 
+  if (expenses === null) {
+    return (
+      <div class="space-y-5" aria-busy="true" aria-label="Loading expenses">
+        <div class="h-28 rounded-2xl bg-card border border-line shadow-soft animate-pulse" />
+        <div class="h-48 rounded-2xl bg-card border border-line shadow-soft animate-pulse" />
+      </div>
+    );
+  }
+
   const rateStale = rate ? Date.now() / 1000 - Number(rate.updatedAt) > 7 * 86400 : false;
   const totalInrMinor = expenses.reduce(
     (sum, e) => sum + (e.currency === "INR" ? e.amountMinor : (e.amountInrMinor ?? 0)),
     0,
   );
+  const filterActive = filter.month !== "" || filter.category !== "" || filter.paidBy !== "";
 
   return (
-    <div class="space-y-4">
+    <div class="space-y-5">
       <div class="flex items-center justify-between gap-4 flex-wrap">
-        <h1 class="text-2xl font-semibold">Expenses</h1>
-        <button
-          class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85"
-          onClick={() => setShowForm(true)}
-        >
-          + Add Expense
-        </button>
+        <h1 class="font-display text-2xl font-semibold tracking-tight">Expenses</h1>
+        <Button variant="primary" onClick={() => setShowForm(true)}>
+          <Plus size={14} aria-hidden="true" class="mr-1.5 inline -mt-0.5" />
+          Add expense
+        </Button>
       </div>
 
-      <div class="rounded border border-line bg-card p-3 text-sm">
+      <Figure
+        label={filterActive ? "Spent (filtered)" : "Spent (shown)"}
+        aside={
+          <Badge tone="neutral">
+            {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
+          </Badge>
+        }
+      >
+        {formatMinor(totalInrMinor, "INR")}
+      </Figure>
+
+      <Card pad={false} class="p-4 text-sm">
         <div class="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <span class="text-ink-soft">INR per USD: </span>
-            <span class="font-medium">{rate ? formatRateBps(rate.rateBps) : "—"}</span>
-            <span class="ml-2 text-xs text-ink-soft/60">
-              {rate ? `${rate.source} · updated ${new Date(Number(rate.updatedAt) * 1000).toLocaleString()}` : ""}
-            </span>
+          <div class="text-sm font-mono text-ink-soft">
+            INR per USD: <span class="font-semibold text-ink">{rate ? formatRateBps(rate.rateBps) : "—"}</span>
+            {rate && (
+              <span class="ml-2 text-xs">
+                {rate.source} · updated {new Date(Number(rate.updatedAt) * 1000).toLocaleString()}
+              </span>
+            )}
             {rateStale && (
-              <span class="ml-2 rounded bg-butter-soft text-ink px-1.5 py-0.5 text-xs">stale</span>
+              <span class="ml-2 align-middle">
+                <Badge tone="butter">stale</Badge>
+              </span>
             )}
           </div>
           <div class="flex items-center gap-2">
             <form onSubmit={setRateManual} class="flex items-center gap-1">
-              <input
-                type="number"
-                step="0.01"
-                placeholder="83.00"
-                class="w-24 rounded border border-line-strong px-2 py-1"
-              />
-              <button class="rounded border border-line-strong px-2 py-1 hover:bg-butter-soft/60">Set</button>
+              <Input type="number" step="0.01" placeholder="83.00" class="w-24 py-1.5" aria-label="Set rate manually" />
+              <Button>Set</Button>
             </form>
-            <button
-              class="rounded border border-line-strong px-2 py-1 hover:bg-butter-soft/60"
-              onClick={fetchRate}
-            >
+            <Button onClick={fetchRate}>
+              <RefreshCw size={14} aria-hidden="true" class="mr-1.5 inline -mt-0.5" />
               Fetch
-            </button>
+            </Button>
           </div>
         </div>
         {rateMsg && <div class="mt-2 text-xs text-ink-soft">{rateMsg}</div>}
-      </div>
+      </Card>
 
-      <div class="flex gap-2 flex-wrap">
-        <input
+      <div class="flex gap-2 flex-wrap items-center">
+        <Input
           type="month"
           value={filter.month}
           onInput={(e) => setFilter({ ...filter, month: (e.target as HTMLInputElement).value })}
-          class="rounded border border-line-strong px-2 py-1.5 text-sm"
+          aria-label="Filter by month"
         />
-        <select
+        <Select
           value={filter.category}
           onInput={(e) => setFilter({ ...filter, category: (e.target as HTMLSelectElement).value })}
-          class="rounded border border-line-strong px-2 py-1.5 text-sm"
+          aria-label="Filter by category"
         >
           <option value="">All categories</option>
           {CATEGORIES.map((c) => (
             <option value={c}>{c}</option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={filter.paidBy}
           onInput={(e) => setFilter({ ...filter, paidBy: (e.target as HTMLSelectElement).value })}
-          class="rounded border border-line-strong px-2 py-1.5 text-sm"
+          aria-label="Filter by contributor"
         >
           <option value="">All contributors</option>
           {contributors.map((c) => (
             <option value={c}>{c}</option>
           ))}
-        </select>
-        <button
-          class="rounded border border-line-strong px-3 py-1.5 text-sm hover:bg-butter-soft/60"
-          onClick={loadExpenses}
-        >
-          Apply
-        </button>
-        <div class="ml-auto self-center text-sm text-ink-soft">
-          Total: <span class="font-medium">{formatMinor(totalInrMinor, "INR")}</span>
-        </div>
-      </div>
-
-      <div class="text-right">
+        </Select>
+        <Button onClick={loadExpenses}>Apply</Button>
         <a
-          class="inline-block rounded border border-line-strong px-3 py-1.5 text-sm hover:bg-butter-soft/60"
+          class="inline-block rounded-full px-4 py-2 text-sm font-medium text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
           href={`/api/expenses/export.csv?${new URLSearchParams(
             Object.entries(filter).filter(([, v]) => v !== ""),
           )}`}
@@ -215,113 +226,111 @@ export default function ExpensesApp() {
       </div>
 
       {expenses.length === 0 ? (
-        <div class="rounded border border-dashed border-line-strong p-10 text-center text-ink-soft">
-          No expenses yet. Add your first expense to get started.
-        </div>
+        <Card class="border-dashed text-center py-12 space-y-2">
+          <p class="font-display text-xl font-semibold">No expenses yet.</p>
+          <p class="text-sm text-ink-soft">Add your first expense to start the ledger.</p>
+        </Card>
       ) : (
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="text-left text-ink-soft border-b border-line">
-              <th class="py-2 pr-2 font-medium">Date</th>
-              <th class="py-2 pr-2 font-medium">Category</th>
-              <th class="py-2 pr-2 font-medium">Paid by</th>
-              <th class="py-2 pr-2 text-right font-medium">Amount</th>
-              <th class="py-2 text-right font-medium"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenses.map((e) => (
-              <tr class="border-b border-line">
-                <td class="py-2 pr-2 whitespace-nowrap">{e.date}</td>
-                <td class="py-2 pr-2">{e.category}</td>
-                <td class="py-2 pr-2">{e.paidBy}</td>
-                <td class="py-2 text-right whitespace-nowrap">
-                  {formatMinor(e.amountMinor, e.currency)}
-                  {e.currency === "USD" && e.amountInrMinor != null && (
-                    <span class="ml-2 text-xs text-ink-soft/60">
-                      ({formatMinor(e.amountInrMinor, "INR")} @ {formatRateBps(e.capturedRate!)})
-                    </span>
-                  )}
-                </td>
-                <td class="py-2 text-right">
-                  <button
-                    class="text-ink-soft/60 hover:text-brick"
-                    onClick={() => deleteExpense(e.id)}
-                    aria-label="Delete"
-                  >
-                    <Trash2 size={14} aria-hidden="true" />
-                  </button>
-                </td>
+        <Card pad={false} class="overflow-hidden">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs font-mono uppercase tracking-[0.14em] text-ink-soft border-b border-line">
+                <th class="py-3 pl-5 pr-2 font-medium">Date</th>
+                <th class="py-3 pr-2 font-medium">Category</th>
+                <th class="py-3 pr-2 font-medium">Paid by</th>
+                <th class="py-3 pr-2 text-right font-medium">Amount</th>
+                <th class="py-3 pr-5 text-right font-medium">
+                  <span class="sr-only">Delete</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {expenses.map((e) => (
+                <tr class="border-b border-line last:border-b-0">
+                  <td class="py-2.5 pl-5 pr-2 whitespace-nowrap text-ink-soft">{e.date}</td>
+                  <td class="py-2.5 pr-2 capitalize">{e.category.replace("_", " ")}</td>
+                  <td class="py-2.5 pr-2">{e.paidBy}</td>
+                  <td class="py-2.5 pr-2 text-right whitespace-nowrap font-mono tabular-nums">
+                    {formatMinor(e.amountMinor, e.currency)}
+                    {e.currency === "USD" && e.amountInrMinor != null && (
+                      <span class="ml-2 text-xs text-ink-soft/60 font-sans">
+                        ({formatMinor(e.amountInrMinor, "INR")} @ {formatRateBps(e.capturedRate!)})
+                      </span>
+                    )}
+                  </td>
+                  <td class="py-2.5 pr-5 text-right">
+                    <button
+                      class="text-ink-soft/60 hover:text-brick focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
+                      onClick={() => deleteExpense(e.id)}
+                      aria-label={`Delete expense on ${e.date}`}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
       )}
 
       {showForm && (
-        <div
-          class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
-          onClick={(e) => e.target === e.currentTarget && setShowForm(false)}
-        >
-          <form
-            class="bg-card rounded-2xl shadow-lg p-6 w-full max-w-md space-y-3"
-            onSubmit={submitExpense}
-          >
-            <h2 class="text-lg font-semibold">Add Expense</h2>
+        <Modal title="Add Expense" onClose={() => setShowForm(false)}>
+          <form onSubmit={submitExpense} class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <label class="text-sm block">
                 <span class="text-ink-soft">Amount</span>
-                <input
+                <Input
                   type="number"
                   step="0.01"
                   min="0"
                   required
                   value={form.amount}
                   onInput={(e) => setForm({ ...form, amount: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Currency</span>
-                <select
+                <Select
                   value={form.currency}
                   onInput={(e) => setForm({ ...form, currency: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 >
                   <option value="INR">INR ₹</option>
                   <option value="USD">USD $</option>
-                </select>
+                </Select>
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Category</span>
-                <select
+                <Select
                   value={form.category}
                   onInput={(e) => setForm({ ...form, category: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 >
                   {CATEGORIES.map((c) => (
                     <option value={c}>{c}</option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Date</span>
-                <input
+                <Input
                   type="date"
                   required
                   value={form.date}
                   onInput={(e) => setForm({ ...form, date: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block col-span-2">
                 <span class="text-ink-soft">Contributor</span>
-                <input
+                <Input
                   list="contributor-options"
                   required
                   value={form.paidBy}
                   onInput={(e) => setForm({ ...form, paidBy: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                   placeholder="Who paid?"
                 />
                 <datalist id="contributor-options">
@@ -332,11 +341,11 @@ export default function ExpensesApp() {
               </label>
               <label class="text-sm block col-span-2">
                 <span class="text-ink-soft">Description (optional)</span>
-                <input
+                <Input
                   type="text"
                   value={form.description}
                   onInput={(e) => setForm({ ...form, description: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
             </div>
@@ -347,19 +356,11 @@ export default function ExpensesApp() {
             )}
             {error && <p class="text-sm text-brick">{error}</p>}
             <div class="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                class="rounded border border-line-strong px-4 py-2 text-sm hover:bg-butter-soft/60"
-                onClick={() => setShowForm(false)}
-              >
-                Cancel
-              </button>
-              <button class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85">
-                Save
-              </button>
+              <Button type="button" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button type="submit" variant="primary">Save expense</Button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </div>
   );

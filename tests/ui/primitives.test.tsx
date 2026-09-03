@@ -4,6 +4,9 @@ import Button from "../../src/components/ui/Button";
 import Card from "../../src/components/ui/Card";
 import Input from "../../src/components/ui/Input";
 import Badge from "../../src/components/ui/Badge";
+import Modal from "../../src/components/ui/Modal";
+import Select from "../../src/components/ui/Select";
+import Figure from "../../src/components/ui/Figure";
 
 describe("Button", () => {
   it("renders its content as a button", () => {
@@ -64,5 +67,56 @@ describe("Badge", () => {
   it("keeps the value visible for assistive tech", () => {
     const html = renderToString(<Badge tone="moss">+2.4%</Badge>);
     expect(html).toContain(">+2.4%</span>");
+  });
+});
+describe("Modal", () => {
+  it("renders a labelled dialog with its content", () => {
+    const html = renderToString(
+      <Modal title="Add Expense" onClose={() => {}}>
+        <form>body</form>
+      </Modal>,
+    );
+    expect(html).toContain('role="dialog"');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('aria-label="Add Expense"');
+    expect(html).toContain(">Add Expense</h2>");
+  });
+});
+
+describe("Select", () => {
+  it("renders options and forwards attributes", () => {
+    const html = renderToString(
+      <Select>
+        <option value="INR">INR</option>
+      </Select>,
+    );
+    expect(html).toContain("<select");
+    expect(html).toContain('value="INR"');
+  });
+
+  it("keeps a visible focus affordance", () => {
+    const html = renderToString(<Select />);
+    expect(html).toContain("focus-visible:");
+  });
+});
+
+describe("Figure", () => {
+  it("renders the eyebrow label and the numeral", () => {
+    const html = renderToString(
+      <Figure label="Total outstanding">
+        ₹1,00,000
+      </Figure>,
+    );
+    expect(html).toContain("Total outstanding");
+    expect(html).toContain("₹1,00,000");
+  });
+
+  it("renders an aside slot when given", () => {
+    const withAside = renderToString(
+      <Figure label="Total" aside={<Badge tone="neutral">3 loans</Badge>}>
+        ₹1
+      </Figure>,
+    );
+    expect(withAside).toContain("3 loans");
   });
 });

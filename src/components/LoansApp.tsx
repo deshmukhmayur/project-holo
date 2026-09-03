@@ -1,6 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
-import { ArrowLeft, Trash2 } from "lucide-preact";
-import { formatMinor, formatRateBps, ratioToBps, toMinor } from "../lib/money";
+import { ArrowLeft, Plus, Trash2 } from "lucide-preact";
+import { convertMinor, formatMinor, formatRateBps, ratioToBps, toMinor } from "../lib/money";
+import Badge from "./ui/Badge";
+import Button from "./ui/Button";
+import Card from "./ui/Card";
+import Figure from "./ui/Figure";
+import Input from "./ui/Input";
+import Modal from "./ui/Modal";
+import Select from "./ui/Select";
 
 const CURRENCIES = ["INR", "USD"] as const;
 
@@ -44,7 +51,8 @@ type LoanDetail = {
 };
 
 export default function LoansApp() {
-  const [loans, setLoans] = useState<LoanListItem[]>([]);
+  const [loans, setLoans] = useState<LoanListItem[] | null>(null);
+  const [rateBps, setRateBps] = useState<number | null>(null);
   const [detail, setDetail] = useState<LoanDetail | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +72,9 @@ export default function LoansApp() {
 
   useEffect(() => {
     void loadLoans();
+    void fetch("/api/exchange-rates")
+      .then((r) => r.json())
+      .then((rate) => setRateBps(rate.rateBps));
   }, []);
 
   const openDetail = async (id: number) => {
@@ -128,58 +139,75 @@ export default function LoansApp() {
 
   const cur = (m: number) => formatMinor(m, detail?.loan.currency ?? "INR");
 
+  if (loans === null) {
+    return (
+      <div class="space-y-5" aria-busy="true" aria-label="Loading loans">
+        <div class="h-28 rounded-2xl bg-card border border-line shadow-soft animate-pulse" />
+        <div class="h-32 rounded-2xl bg-card border border-line shadow-soft animate-pulse" />
+      </div>
+    );
+  }
+
   if (detail) {
     return (
-      <div class="space-y-4">
+      <div class="space-y-5">
         <div class="flex items-center justify-between gap-4">
-          <button
-            class="text-sm text-ink-soft hover:text-ink"
-            onClick={() => setDetail(null)}
-          >
-            <ArrowLeft size={14} aria-hidden="true" class="inline -mt-0.5 mr-1" />
+          <Button onClick={() => setDetail(null)}>
+            <ArrowLeft size={14} aria-hidden="true" class="mr-1.5 inline -mt-0.5" />
             All loans
-          </button>
-          <button
-            class="text-sm text-ink-soft/60 hover:text-brick"
-            onClick={() => deleteLoan(detail.loan.id)}
-          >
+          </Button>
+          <Button variant="destructive" onClick={() => deleteLoan(detail.loan.id)}>
+            <Trash2 size={14} aria-hidden="true" class="mr-1.5 inline -mt-0.5" />
             Delete loan
-          </button>
+          </Button>
         </div>
-        <h1 class="text-2xl font-semibold">{detail.loan.name}</h1>
+
+        <h1 class="font-display text-2xl font-semibold tracking-tight">{detail.loan.name}</h1>
+
+        <Figure
+          label="Outstanding"
+          eyebrowClass="text-brick"
+          aside={
+            <Badge tone={detail.paidOff ? "moss" : "neutral"}>
+              {detail.paidOff ? "paid off" : `${detail.schedule.length} months left`}
+            </Badge>
+          }
+        >
+          {formatMinor(detail.outstandingMinor, detail.loan.currency)}
+        </Figure>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            ["EMI", cur(detail.emiMinor)],
-            ["Outstanding", cur(detail.outstandingMinor)],
-            ["Total interest", cur(detail.totalInterestMinor)],
-            ["Interest saved", cur(detail.interestSavedMinor)],
+            ["EMI", formatMinor(detail.emiMinor, detail.loan.currency)],
+            ["Total interest", formatMinor(detail.totalInterestMinor, detail.loan.currency)],
+            ["Interest saved", formatMinor(detail.interestSavedMinor, detail.loan.currency)],
+            ["Principal", formatMinor(detail.loan.principalMinor, detail.loan.currency)],
           ].map(([label, value]) => (
-            <div class="rounded border border-line bg-card p-3">
-              <div class="text-xs text-ink-soft">{label}</div>
-              <div class="font-semibold">{value}</div>
-            </div>
+            <Card key={label} class="p-4">
+              <div class="text-xs font-mono uppercase tracking-[0.14em] text-ink-soft">{label}</div>
+              <div class="mt-1 font-mono tabular-nums font-semibold">{value}</div>
+            </Card>
           ))}
         </div>
         {detail.paidOff && (
-          <div class="rounded bg-moss-soft border border-moss text-moss px-3 py-2 text-sm">
+          <div class="rounded-2xl bg-moss-soft border border-moss text-moss px-4 py-3 text-sm">
             This loan is fully paid off.
           </div>
         )}
 
-        <div class="rounded border border-line bg-card p-4 space-y-2">
-          <h2 class="font-medium text-sm">Prepayments</h2>
+        <Card class="space-y-2">
+          <h2 class="text-xs font-mono uppercase tracking-[0.18em] text-ink-soft">Prepayments</h2>
           {detail.prepayments.length === 0 && (
             <p class="text-sm text-ink-soft/60">None recorded.</p>
           )}
           {detail.prepayments.map((p) => (
-            <div class="flex items-center justify-between text-sm border-b border-line py-1">
-              <span>{p.date}</span>
-              <span class="font-medium">{cur(p.amountMinor)}</span>
+            <div class="flex items-center justify-between text-sm border-b border-line py-1.5">
+              <span class="text-ink-soft">{p.date}</span>
+              <span class="font-mono tabular-nums">{cur(p.amountMinor)}</span>
               <button
-                class="text-ink-soft/60 hover:text-brick"
+                class="text-ink-soft/60 hover:text-brick focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter"
                 onClick={() => deletePrepayment(p.id)}
-                aria-label="Delete prepayment"
+                aria-label={`Delete prepayment on ${p.date}`}
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>
@@ -187,80 +215,87 @@ export default function LoansApp() {
           ))}
           {!detail.paidOff && (
             <form onSubmit={addPrepayment} class="flex gap-2 pt-2">
-              <input
-                name="amount"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                placeholder="Amount"
-                class="rounded border border-line-strong px-2 py-1.5 text-sm w-32"
-              />
-              <input
-                name="date"
-                type="date"
-                required
-                class="rounded border border-line-strong px-2 py-1.5 text-sm"
-              />
-              <button class="rounded bg-ink text-paper px-3 py-1.5 text-sm hover:bg-ink/85">
-                Record
-              </button>
+              <Input name="amount" type="number" step="0.01" min="0" required placeholder="Amount" class="w-32" />
+              <Input name="date" type="date" required />
+              <Button type="submit" variant="primary">Record</Button>
             </form>
           )}
-        </div>
+        </Card>
 
-        <h2 class="font-medium text-sm">
-          Amortization schedule (remaining {detail.schedule.length} months)
+        <h2 class="text-xs font-mono uppercase tracking-[0.18em] text-ink-soft">
+          Amortization schedule · remaining {detail.schedule.length} months
         </h2>
-        <div class="max-h-96 overflow-y-auto rounded border border-line bg-card">
-          <table class="w-full text-sm">
-            <thead class="sticky top-0 bg-card">
-              <tr class="text-left text-ink-soft border-b border-line">
-                <th class="py-2 px-2 font-medium">Month</th>
-                <th class="py-2 px-2 text-right font-medium">EMI</th>
-                <th class="py-2 px-2 text-right font-medium">Interest</th>
-                <th class="py-2 px-2 text-right font-medium">Principal</th>
-                <th class="py-2 px-2 text-right font-medium">Outstanding</th>
-              </tr>
-            </thead>
-            <tbody>
-              {detail.schedule.map((row) => (
-                <tr class="border-b border-line">
-                  <td class="py-1.5 px-2">{row.month}</td>
-                  <td class="py-1.5 px-2 text-right">{cur(row.emiMinor)}</td>
-                  <td class="py-1.5 px-2 text-right text-ink-soft">{cur(row.interestMinor)}</td>
-                  <td class="py-1.5 px-2 text-right">{cur(row.principalMinor)}</td>
-                  <td class="py-1.5 px-2 text-right">{cur(row.outstandingMinor)}</td>
+        <Card pad={false} class="overflow-hidden">
+          <div class="max-h-96 overflow-y-auto">
+            <table class="w-full text-sm">
+              <thead class="sticky top-0 bg-card">
+                <tr class="text-left text-xs font-mono uppercase tracking-[0.14em] text-ink-soft border-b border-line">
+                  <th class="py-3 px-4 font-medium">Month</th>
+                  <th class="py-3 px-2 text-right font-medium">EMI</th>
+                  <th class="py-3 px-2 text-right font-medium">Interest</th>
+                  <th class="py-3 px-2 text-right font-medium">Principal</th>
+                  <th class="py-3 px-4 text-right font-medium">Outstanding</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {detail.schedule.map((row) => (
+                  <tr class="border-b border-line last:border-b-0">
+                    <td class="py-1.5 px-4 text-ink-soft">{row.month}</td>
+                    <td class="py-1.5 px-2 text-right font-mono tabular-nums">{cur(row.emiMinor)}</td>
+                    <td class="py-1.5 px-2 text-right font-mono tabular-nums text-ink-soft">{cur(row.interestMinor)}</td>
+                    <td class="py-1.5 px-2 text-right font-mono tabular-nums">{cur(row.principalMinor)}</td>
+                    <td class="py-1.5 px-4 text-right font-mono tabular-nums">{cur(row.outstandingMinor)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       </div>
     );
   }
 
+  const active = loans.filter((l) => !l.paidOff);
+  const totalOutstanding = active.reduce(
+    (sum, l) => sum + (l.currency === "INR" ? l.outstandingMinor : convertMinor(l.outstandingMinor, rateBps ?? 830_000)),
+    0,
+  );
+
   return (
-    <div class="space-y-4">
+    <div class="space-y-5">
       <div class="flex items-center justify-between gap-4 flex-wrap">
-        <h1 class="text-2xl font-semibold">Loans</h1>
-        <button
-          class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85"
-          onClick={() => setShowForm(true)}
-        >
-          + Add Loan
-        </button>
+        <h1 class="font-display text-2xl font-semibold tracking-tight">Loans</h1>
+        <Button variant="primary" onClick={() => setShowForm(true)}>
+          <Plus size={14} aria-hidden="true" class="mr-1.5 inline -mt-0.5" />
+          Add loan
+        </Button>
       </div>
 
+      <Figure
+        label="Total outstanding"
+        eyebrowClass={totalOutstanding > 0 ? "text-brick" : undefined}
+        aside={
+          <Badge tone="neutral">
+            {active.length} {active.length === 1 ? "loan" : "loans"} active
+          </Badge>
+        }
+      >
+        {formatMinor(totalOutstanding, "INR")}
+      </Figure>
+
       {loans.length === 0 ? (
-        <div class="rounded border border-dashed border-line-strong p-10 text-center text-ink-soft">
-          No loans yet. Add a loan to see its derived EMI and amortization schedule.
-        </div>
+        <Card class="border-dashed text-center py-12 space-y-2">
+          <p class="font-display text-xl font-semibold">No loans yet.</p>
+          <p class="text-sm text-ink-soft">Add a loan to see its EMI and amortization schedule.</p>
+        </Card>
       ) : (
-        <div class="space-y-2">
+        <div class="space-y-3">
           {loans.map((loan) => (
-            <div class="rounded border border-line bg-card p-4 flex items-center justify-between gap-4 flex-wrap">
-              <button class="text-left" onClick={() => openDetail(loan.id)}>
+            <Card key={loan.id} class="flex items-center justify-between gap-4 flex-wrap">
+              <button
+                class="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-butter rounded-lg"
+                onClick={() => openDetail(loan.id)}
+              >
                 <div class="font-medium">{loan.name}</div>
                 <div class="text-sm text-ink-soft">
                   {formatMinor(loan.principalMinor, loan.currency)} @{" "}
@@ -268,121 +303,105 @@ export default function LoansApp() {
                 </div>
               </button>
               <div class="text-right">
-                <div class="text-xs text-ink-soft">
+                <div class="text-xs font-mono uppercase tracking-[0.14em] text-ink-soft">
                   {loan.paidOff ? "Paid off" : "Outstanding"}
                 </div>
-                <div class="font-semibold">
+                <div class="font-mono tabular-nums font-semibold">
                   {loan.paidOff ? "—" : formatMinor(loan.outstandingMinor, loan.currency)}
                 </div>
-                <div class="text-xs text-ink-soft/60">EMI {formatMinor(loan.emiMinor, loan.currency)}</div>
+                <div class="text-xs text-ink-soft/60 font-mono">EMI {formatMinor(loan.emiMinor, loan.currency)}</div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
 
       {showForm && (
-        <div
-          class="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50"
-          onClick={(e) => e.target === e.currentTarget && setShowForm(false)}
-        >
-          <form
-            class="bg-card rounded-2xl shadow-lg p-6 w-full max-w-md space-y-3"
-            onSubmit={submitLoan}
-          >
-            <h2 class="text-lg font-semibold">Add Loan</h2>
+        <Modal title="Add Loan" onClose={() => setShowForm(false)}>
+          <form onSubmit={submitLoan} class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
               <label class="text-sm block col-span-2">
                 <span class="text-ink-soft">Name</span>
-                <input
+                <Input
                   required
                   value={form.name}
                   onInput={(e) => setForm({ ...form, name: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Principal</span>
-                <input
+                <Input
                   type="number"
                   step="0.01"
                   min="0"
                   required
                   value={form.principal}
                   onInput={(e) => setForm({ ...form, principal: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Currency</span>
-                <select
+                <Select
                   value={form.currency}
                   onInput={(e) => setForm({ ...form, currency: (e.target as HTMLSelectElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 >
-                  {CURRENCIES.map((c) => (
-                    <option value={c}>{c}</option>
-                  ))}
-                </select>
+                  <option value="INR">INR ₹</option>
+                  <option value="USD">USD $</option>
+                </Select>
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Annual rate (%)</span>
-                <input
+                <Input
                   type="number"
                   step="0.01"
                   min="0"
                   required
                   value={form.annualRate}
                   onInput={(e) => setForm({ ...form, annualRate: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Tenure (months)</span>
-                <input
+                <Input
                   type="number"
                   min="1"
                   required
                   value={form.tenureMonths}
                   onInput={(e) => setForm({ ...form, tenureMonths: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Start date</span>
-                <input
+                <Input
                   type="date"
                   required
                   value={form.startDate}
                   onInput={(e) => setForm({ ...form, startDate: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
               <label class="text-sm block">
                 <span class="text-ink-soft">Contributor</span>
-                <input
+                <Input
                   required
                   value={form.paidBy}
                   onInput={(e) => setForm({ ...form, paidBy: (e.target as HTMLInputElement).value })}
-                  class="mt-1 w-full rounded border border-line-strong px-2 py-1.5"
+                  class="mt-1 w-full"
                 />
               </label>
             </div>
             {error && <p class="text-sm text-brick">{error}</p>}
             <div class="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                class="rounded border border-line-strong px-4 py-2 text-sm hover:bg-butter-soft/60"
-                onClick={() => setShowForm(false)}
-              >
-                Cancel
-              </button>
-              <button class="rounded bg-ink text-paper px-4 py-2 text-sm hover:bg-ink/85">
-                Save
-              </button>
+              <Button type="button" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button type="submit" variant="primary">Save loan</Button>
             </div>
           </form>
-        </div>
+        </Modal>
       )}
     </div>
   );
