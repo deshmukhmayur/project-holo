@@ -12,7 +12,7 @@ export type AmortRow = {
 
 export type PrepaymentPoint = {
   amountMinor: number;
-  afterMonth: number; // applied after this month's EMI; 1-based
+  afterMonth: number; // applied after this month's EMI; 0 = before the first EMI
 };
 
 /** annualRateBps / 120000 (full precision float) */
@@ -37,6 +37,8 @@ export function calcEmi(
 /**
  * Standard amortization schedule: constant EMI, per-row rounding to integer
  * minor units, balloon final payment that zeroes the outstanding exactly.
+ * EMIs fall due after each month ends, so row 1 is paid one month after the start.
+ * Empty when a prepayment before the first EMI clears the whole principal.
  */
 export function amortize(
   principalMinor: number,
@@ -52,7 +54,7 @@ export function amortize(
   for (const p of prepayments) byMonth.set(p.afterMonth, (byMonth.get(p.afterMonth) ?? 0) + p.amountMinor);
 
   const rows: AmortRow[] = [];
-  let outstanding = principalMinor;
+  let outstanding = Math.max(0, principalMinor - (byMonth.get(0) ?? 0));
   let month = 0;
 
   while (outstanding > 0) {
@@ -89,6 +91,12 @@ export function amortize(
   }
 
   return rows;
+}
+
+/** Balance once `emisPaid` EMIs are paid, i.e. just before the next one; 0 when none remain. */
+export function outstandingAfter(schedule: AmortRow[], emisPaid: number): number {
+  const next = schedule[emisPaid];
+  return next ? next.outstandingMinor + next.principalMinor : 0;
 }
 
 /** real[m] = nominal[m] / (1 + annualInflationBps/120000)^m */
@@ -181,7 +189,7 @@ export function projectNetWorth(params: {
     }
   }
 
-  // Loans: full schedule per loan; skip monthsElapsed months (already elapsed).
+  // Loans: full schedule per loan; one EMI is paid per elapsed month.
   const liabilities: number[] = new Array(months + 1).fill(0);
   const loansOutstanding: number[][] = [];
   for (let li = 0; li < params.loans.length; li++) {
@@ -190,7 +198,7 @@ export function projectNetWorth(params: {
       .filter((p) => p.loanId === li)
       .map((p) => ({
         amountMinor: p.amountMinor,
-        afterMonth: Math.max(1, loan.monthsElapsed + 1 + p.monthOffset),
+        afterMonth: Math.max(0, loan.monthsElapsed + p.monthOffset),
       }));
     let schedule: AmortRow[];
     try {
@@ -201,8 +209,7 @@ export function projectNetWorth(params: {
     }
     const outstanding: number[] = [];
     for (let m = 0; m <= months; m++) {
-      const idx = loan.monthsElapsed + m;
-      const value = idx >= schedule.length ? 0 : schedule[idx].outstandingMinor;
+      const value = outstandingAfter(schedule, loan.monthsElapsed + m);
       outstanding.push(value);
       liabilities[m] += value;
     }

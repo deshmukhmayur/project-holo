@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  amortize,
   deflate,
   projectNetWorth,
   projectSip,
@@ -131,6 +132,28 @@ describe("projectNetWorth", () => {
     });
     expect(result.nominal).toHaveLength(1);
     expect(result.nominal[0]).toBe(1_000_000 - result.liabilities[0]);
+  });
+
+  test("month m of a loan reflects exactly monthsElapsed + m EMIs and prepayments to date", () => {
+    const elapsed = 7;
+    const result = projectNetWorth({
+      investments: [],
+      loans: [{ ...loan, monthsElapsed: elapsed }],
+      prepayments: [
+        { loanId: 0, amountMinor: 100_000, monthOffset: -2 },
+        { loanId: 0, amountMinor: 200_000, monthOffset: 3 },
+      ],
+      months: 12,
+      annualInflationBps: 0,
+      usdToInrRateBps: 830_000,
+    });
+    const rows = amortize(loan.principalMinor, loan.annualRateBps, loan.tenureMonths, [
+      { amountMinor: 100_000, afterMonth: 5 },
+      { amountMinor: 200_000, afterMonth: 10 },
+    ]);
+    expect(result.liabilities).toEqual(
+      Array.from({ length: 13 }, (_, m) => rows[elapsed + m - 1].outstandingMinor),
+    );
   });
 
   test("fully elapsed loans contribute 0", () => {

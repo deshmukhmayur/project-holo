@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { createInMemoryDb, setDbForTests } from "../../src/db";
 import { POST as createLoanRoute } from "../../src/pages/api/loans/index";
 import { POST as createInvestmentRoute } from "../../src/pages/api/investments/index";
+import { GET as snapshotRoute } from "../../src/pages/api/net-worth";
 import { POST as simulateRoute } from "../../src/pages/api/simulate/net-worth";
 import { monthsFromNow } from "../dates";
 
@@ -143,6 +144,11 @@ describe("stored prepayments in projections", () => {
     const withPrepay = await (
       await simulateRoute(ctx(jsonRequest("POST", "http://x/api/simulate/net-worth", { months: 120 })))
     ).json();
+    // month 0 of the projection matches the net worth snapshot
+    const snap = await (await snapshotRoute(ctx(jsonRequest("GET", "http://x/api/net-worth")))).json();
+    expect(base.liabilities[0]).toBe(5_000_000);
+    expect(withPrepay.liabilities[0]).toBe(4_500_000);
+    expect(snap.liabilitiesMinor).toBe(4_500_000);
     // the recorded prepayment is baked into the projected liabilities
     expect(withPrepay.liabilities[120]).toBeLessThan(base.liabilities[120]);
   });

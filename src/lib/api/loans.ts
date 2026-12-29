@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb } from "../../db";
 import { loans, prepayments, type Loan } from "../../db/schema";
-import { amortize, calcEmi, type AmortRow } from "../simulation/engine";
+import { amortize, calcEmi, outstandingAfter, type AmortRow } from "../simulation/engine";
 import type { LoanCreate } from "./loans-schemas";
 function db() {
   return getDb();
@@ -33,7 +33,7 @@ function prepaymentPoints(loan: Loan, rows: Prepayment[]) {
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id))
     .map((p) => ({
       amountMinor: p.amountMinor,
-      afterMonth: Math.max(1, monthsBetween(loan.startDate, p.date)),
+      afterMonth: Math.max(0, monthsBetween(loan.startDate, p.date)),
     }));
 }
 
@@ -48,9 +48,8 @@ function buildDetail(
   const totalInterestMinor = full.reduce((s, r) => s + r.interestMinor, 0);
   const baselineInterest = baseline.reduce((s, r) => s + r.interestMinor, 0);
   const monthsElapsed = Math.max(0, monthsBetween(loan.startDate, isoToday()));
-  const done = monthsElapsed >= full.length;
-  const outstandingMinor = done ? 0 : full[monthsElapsed].outstandingMinor;
-  const schedule = done ? [] : full.slice(monthsElapsed);
+  const outstandingMinor = outstandingAfter(full, monthsElapsed);
+  const schedule = full.slice(monthsElapsed);
   return {
     loan,
     emiMinor,

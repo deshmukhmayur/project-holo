@@ -5,7 +5,7 @@ import { GET as listLoansRoute, POST as createLoanRoute } from "../../src/pages/
 import { GET as getLoanRoute, DELETE as deleteLoanRoute } from "../../src/pages/api/loans/[id]";
 import { POST as addPrepayRoute } from "../../src/pages/api/loans/[id]/prepayments/index";
 import { DELETE as deletePrepayRoute } from "../../src/pages/api/loans/[id]/prepayments/[pid]";
-import { calcEmi } from "../../src/lib/simulation/engine";
+import { amortize, calcEmi } from "../../src/lib/simulation/engine";
 import { monthsFromNow } from "../dates";
 
 const jsonRequest = (method: string, url: string, body?: unknown) =>
@@ -94,6 +94,59 @@ describe("loans API", () => {
   });
 });
 
+describe("EMIs fall due after each month ends", () => {
+  const createStarted = async (monthsAgo: number, tenureMonths: number) =>
+    (
+      await createLoanRoute(
+        ctx(
+          jsonRequest("POST", "http://x/api/loans", {
+            ...loanBody,
+            tenureMonths,
+            startDate: monthsFromNow(-monthsAgo),
+          }),
+        ),
+      )
+    ).json();
+  const getDetail = async (id: number) =>
+    (await getLoanRoute(ctx(jsonRequest("GET", `http://x/api/loans/${id}`), { id: String(id) }))).json();
+
+  test("a loan started this month still owes its full principal", async () => {
+    const detail = await getDetail((await createStarted(0, 240)).id);
+    expect(detail.outstandingMinor).toBe(5_000_000);
+    expect(detail.schedule).toHaveLength(240);
+  });
+
+  test("a loan stays active until its final EMI is paid", async () => {
+    const last = await getDetail((await createStarted(11, 12)).id);
+    expect(last.paidOff).toBe(false);
+    expect(last.schedule).toHaveLength(1);
+    expect(last.outstandingMinor).toBe(last.schedule[0].principalMinor);
+    const over = await getDetail((await createStarted(12, 12)).id);
+    expect(over.paidOff).toBe(true);
+    expect(over.outstandingMinor).toBe(0);
+  });
+
+  test("a prepayment in the starting month reduces the balance right away", async () => {
+    const loan = await createStarted(0, 240);
+    const prepay = (amountMinor: number) =>
+      addPrepayRoute(
+        ctx(
+          jsonRequest("POST", `http://x/api/loans/${loan.id}/prepayments`, {
+            amountMinor,
+            date: monthsFromNow(0),
+          }),
+          { id: String(loan.id) },
+        ),
+      );
+    await prepay(500_000);
+    expect((await getDetail(loan.id)).outstandingMinor).toBe(4_500_000);
+    await prepay(4_500_000);
+    const cleared = await getDetail(loan.id);
+    expect(cleared.paidOff).toBe(true);
+    expect(cleared.schedule).toHaveLength(0);
+  });
+});
+
 describe("prepayments API", () => {
   const createLoan = async () =>
     (
@@ -123,7 +176,9 @@ describe("prepayments API", () => {
     // reduced tenure: shorter than the 233 remaining baseline months
     expect(detail.schedule).toHaveLength(184);
     expect(detail.schedule.length).toBeLessThan(REMAINING_MONTHS);
-    expect(detail.outstandingMinor).toBe(detail.schedule[0].outstandingMinor);
+    // 7 EMIs paid, then the prepayment; the next EMI is still due
+    const paid = amortize(5_000_000, 850, 240).slice(0, MONTHS_ELAPSED);
+    expect(detail.outstandingMinor).toBe(paid[paid.length - 1].outstandingMinor - 500_000);
   });
 
   test("prepayment larger than outstanding pays the loan off cleanly", async () => {
