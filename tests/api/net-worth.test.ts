@@ -6,6 +6,7 @@ import { POST as createLoanRoute } from "../../src/pages/api/loans/index";
 import { POST as addPrepayRoute } from "../../src/pages/api/loans/[id]/prepayments/index";
 import { POST as createInvestmentRoute } from "../../src/pages/api/investments/index";
 import { POST as setRateRoute } from "../../src/pages/api/exchange-rates/index";
+import { monthsFromNow } from "../dates";
 
 const jsonRequest = (method: string, url: string, body?: unknown) =>
   new Request(url, {
@@ -67,7 +68,7 @@ describe("net-worth API", () => {
       ),
     );
 
-    // loan: ₹20,00,000 principal at 8.5% over 240 months from 2026-01-10
+    // loan: ₹20,00,000 principal at 8.5% over 240 months, started 7 months ago
     await createLoanRoute(
       ctx(
         jsonRequest("POST", "http://x/api/loans", {
@@ -76,7 +77,7 @@ describe("net-worth API", () => {
           currency: "INR",
           annualRateBps: 850,
           tenureMonths: 240,
-          startDate: "2026-01-10",
+          startDate: monthsFromNow(-7),
           paidBy: "Me",
         }),
       ),
@@ -120,7 +121,7 @@ describe("net-worth API", () => {
           currency: "INR",
           category: "dining",
           paidBy: "Me",
-          date: "2026-08-01",
+          date: monthsFromNow(0),
         }),
       ),
     );
@@ -133,7 +134,7 @@ describe("net-worth API", () => {
             currency: "INR",
             annualRateBps: 900,
             tenureMonths: 60,
-            startDate: "2026-01-10",
+            startDate: monthsFromNow(-7),
             paidBy: "Me",
           }),
         ),
@@ -144,7 +145,7 @@ describe("net-worth API", () => {
       ctx(
         jsonRequest("POST", `http://x/api/loans/${loan.id}/prepayments`, {
           amountMinor: 100_000_000,
-          date: "2026-08-01",
+          date: monthsFromNow(0),
         }),
         { id: String(loan.id) },
       ),

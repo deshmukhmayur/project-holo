@@ -3,6 +3,7 @@ import { createInMemoryDb, setDbForTests } from "../../src/db";
 import { POST as createLoanRoute } from "../../src/pages/api/loans/index";
 import { POST as createInvestmentRoute } from "../../src/pages/api/investments/index";
 import { POST as simulateRoute } from "../../src/pages/api/simulate/net-worth";
+import { monthsFromNow } from "../dates";
 
 const jsonRequest = (method: string, url: string, body?: unknown) =>
   new Request(url, {
@@ -29,7 +30,7 @@ describe("POST /api/simulate/net-worth", () => {
           currency: "INR",
           annualRateBps: 850,
           tenureMonths: 240,
-          startDate: "2026-08-01",
+          startDate: monthsFromNow(0),
           paidBy: "Me",
         }),
       ),
@@ -44,7 +45,7 @@ describe("POST /api/simulate/net-worth", () => {
           sipAmountMinor: 250_000,
           sipDayOfMonth: 5,
           expectedReturnBps: 1200,
-          startDate: "2026-08-01",
+          startDate: monthsFromNow(0),
           paidBy: "Me",
         }),
       ),
@@ -72,7 +73,7 @@ describe("POST /api/simulate/net-worth", () => {
           currency: "INR",
           annualRateBps: 850,
           tenureMonths: 240,
-          startDate: "2026-08-01",
+          startDate: monthsFromNow(0),
           paidBy: "Me",
         }),
       ),
@@ -85,7 +86,7 @@ describe("POST /api/simulate/net-worth", () => {
         ctx(
           jsonRequest("POST", "http://x/api/simulate/net-worth", {
             months: 120,
-            simulatedPrepayments: [{ loanId: 1, amountMinor: 500_000, date: "2027-01-01" }],
+            simulatedPrepayments: [{ loanId: 1, amountMinor: 500_000, date: monthsFromNow(5) }],
           }),
         ),
       )
@@ -116,7 +117,7 @@ describe("stored prepayments in projections", () => {
             currency: "INR",
             annualRateBps: 850,
             tenureMonths: 240,
-            startDate: "2026-08-01",
+            startDate: monthsFromNow(0),
             paidBy: "Me",
           }),
         ),
@@ -133,7 +134,7 @@ describe("stored prepayments in projections", () => {
       ctx(
         jsonRequest("POST", `http://x/api/loans/${loan.id}/prepayments`, {
           amountMinor: 500_000,
-          date: "2026-08-05",
+          date: monthsFromNow(0),
         }),
         { id: String(loan.id) },
       ) as never,

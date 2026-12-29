@@ -1,4 +1,4 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb } from "../../db";
 import { loans, prepayments, type Loan } from "../../db/schema";
 import { amortize, calcEmi, type AmortRow } from "../simulation/engine";
@@ -151,7 +151,7 @@ export async function deletePrepayment(
 ): Promise<boolean> {
   const rows = await db()
     .delete(prepayments)
-    .where(eq(prepayments.id, prepaymentId))
+    .where(and(eq(prepayments.id, prepaymentId), eq(prepayments.loanId, loanId)))
     .returning();
-  return rows.length > 0 && rows[0].loanId === loanId;
+  return rows.length > 0;
 }
