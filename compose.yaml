@@ -17,10 +17,9 @@ services:
     restart: unless-stopped
     healthcheck:
       test:
-        - CMD
-        - bun
-        - -e
-        - "await fetch('http://127.0.0.1:4321/api/health').then(r => { if (!r.ok) throw 0 })"
+        # CMD-SHELL: podman-compose garbles the quoting of multi-argument CMD lists.
+        - CMD-SHELL
+        - bun -e "await fetch('http://127.0.0.1:4321/api/health').then(r => { if (!r.ok) throw 0 })"
       interval: 30s
       timeout: 5s
       retries: 3
