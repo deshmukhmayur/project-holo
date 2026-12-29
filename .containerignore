@@ -1,0 +1,11 @@
+# Astro inlines .env values at build time, which would override the
+# container's DATABASE_PATH with the dev path.
+.env
+.env.*
+# Local data and generated files
+data
+dist
+node_modules
+.astro
+.git
+.scratch
